@@ -1,3 +1,16 @@
+// @title           Room Booking API
+// @version         1.0
+// @description     Сервис бронирования переговорок. Позволяет администраторам управлять переговорками и расписаниями, а пользователям — просматривать и бронировать слоты.
+//
+// @contact.name    Room Booking Support
+//
+// @host            localhost:8080
+// @BasePath        /
+//
+// @securityDefinitions.apikey  BearerAuth
+// @in                          header
+// @name                        Authorization
+// @description                 Введите JWT токен в формате: Bearer {token}. Токен можно получить через /dummyLogin, /login или /register.
 package main
 
 import (
@@ -7,19 +20,21 @@ import (
 	"net/http"
 	"os"
 
+	conferenceadapter "github.com/room-booking/internal/adapters/conference"
 	httpadapter "github.com/room-booking/internal/adapters/http"
 	pgadapter "github.com/room-booking/internal/adapters/postgres"
-	conferenceadapter "github.com/room-booking/internal/adapters/conference"
 	appauth "github.com/room-booking/internal/app/auth"
 	appbookings "github.com/room-booking/internal/app/bookings"
 	approoms "github.com/room-booking/internal/app/rooms"
 	appschedules "github.com/room-booking/internal/app/schedules"
 	appslots "github.com/room-booking/internal/app/slots"
 	appusers "github.com/room-booking/internal/app/users"
+	_ "github.com/room-booking/docs"
 	"github.com/room-booking/internal/migrationfs"
 	"github.com/room-booking/internal/ports/out"
 	_ "github.com/lib/pq"
 	"github.com/pressly/goose/v3"
+	httpSwagger "github.com/swaggo/http-swagger/v2"
 )
 
 func main() {
@@ -49,7 +64,7 @@ func main() {
 	slotRepo     := pgadapter.NewSlotRepo(db)
 	bookingRepo  := pgadapter.NewBookingRepo(db)
 
-	// Conference service: use real HTTP client if URL is configured, mock otherwise.
+	// Conference service
 	var conferenceSvc out.ConferenceService
 	if confURL := os.Getenv("CONFERENCE_SERVICE_URL"); confURL != "" {
 		log.Printf("Using real conference service at %s", confURL)
@@ -72,8 +87,12 @@ func main() {
 	handler := httpadapter.NewHandler(authSvc, userSvc, roomSvc, scheduleSvc, slotSvc, bookingSvc)
 	handler.RegisterRoutes(mux)
 
+	// Swagger UI at /swagger/
+	mux.Handle("/swagger/", httpSwagger.WrapHandler)
+
 	addr := ":8080"
 	log.Printf("Starting server on %s", addr)
+	log.Printf("Swagger UI: http://localhost:8080/swagger/")
 	if err := http.ListenAndServe(addr, mux); err != nil {
 		log.Fatalf("server: %v", err)
 	}

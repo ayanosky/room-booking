@@ -14,11 +14,13 @@ const (
 	ErrCodeInternalError   = "INTERNAL_ERROR"
 )
 
+// ErrorDetail содержит код и описание ошибки.
 type ErrorDetail struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code    string `json:"code"    example:"INVALID_REQUEST"`
+	Message string `json:"message" example:"invalid request"`
 }
 
+// ErrorResponse — стандартный ответ с ошибкой.
 type ErrorResponse struct {
 	Error ErrorDetail `json:"error"`
 }

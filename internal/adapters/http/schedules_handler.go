@@ -9,6 +9,24 @@ import (
 	"github.com/room-booking/internal/dto"
 )
 
+// handleCreateSchedule создаёт расписание для переговорки.
+//
+// @Summary      Создать расписание переговорки
+// @Description  Создаёт расписание доступности для переговорки. Расписание можно создать только один раз — изменить его нельзя. Длительность одного слота фиксирована — 30 минут. daysOfWeek: 1=Пн..7=Вс. Доступно только для роли admin.
+// @Tags         Schedules
+// @Accept       json
+// @Produce      json
+// @Security     BearerAuth
+// @Param        roomId  path      string                     true  "UUID переговорки"
+// @Param        body    body      dto.CreateScheduleRequest  true  "Параметры расписания"
+// @Success      201     {object}  dto.CreateScheduleResponse
+// @Failure      400     {object}  dto.ErrorResponse  "Неверный запрос (в т.ч. недопустимые значения daysOfWeek)"
+// @Failure      401     {object}  dto.ErrorResponse  "Не авторизован"
+// @Failure      403     {object}  dto.ErrorResponse  "Доступ запрещён (требуется роль admin)"
+// @Failure      404     {object}  dto.ErrorResponse  "Переговорка не найдена"
+// @Failure      409     {object}  dto.ErrorResponse  "Расписание уже существует и не может быть изменено"
+// @Failure      500     {object}  dto.ErrorResponse  "Внутренняя ошибка сервера"
+// @Router       /rooms/{roomId}/schedule/create [post]
 func (h *Handler) handleCreateSchedule(w http.ResponseWriter, r *http.Request) {
 	roomID, err := parseUUID(r.PathValue("roomId"))
 	if err != nil {

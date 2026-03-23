@@ -6,25 +6,28 @@ import (
 	"github.com/room-booking/internal/domain"
 )
 
-// Room matches the Room schema from api.yaml.
+// Room — данные переговорки.
 type Room struct {
-	ID          string     `json:"id"`
-	Name        string     `json:"name"`
-	Description *string    `json:"description,omitempty"`
-	Capacity    *int       `json:"capacity,omitempty"`
+	ID          string     `json:"id"                    example:"550e8400-e29b-41d4-a716-446655440000"`
+	Name        string     `json:"name"                  example:"Переговорка Alpha"`
+	Description *string    `json:"description,omitempty" example:"Большой зал для совещаний"`
+	Capacity    *int       `json:"capacity,omitempty"    example:"12"`
 	CreatedAt   *time.Time `json:"createdAt,omitempty"`
 }
 
+// CreateRoomRequest — запрос на создание переговорки.
 type CreateRoomRequest struct {
-	Name        string  `json:"name"`
-	Description *string `json:"description"`
-	Capacity    *int    `json:"capacity"`
+	Name        string  `json:"name"                  example:"Переговорка Alpha"`
+	Description *string `json:"description,omitempty" example:"Большой зал"`
+	Capacity    *int    `json:"capacity,omitempty"    example:"12"`
 }
 
+// CreateRoomResponse — ответ после создания переговорки.
 type CreateRoomResponse struct {
 	Room Room `json:"room"`
 }
 
+// ListRoomsResponse — список переговорок.
 type ListRoomsResponse struct {
 	Rooms []Room `json:"rooms"`
 }

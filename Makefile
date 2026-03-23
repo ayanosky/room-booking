@@ -1,11 +1,12 @@
-.PHONY: up down seed db test test-unit test-integration build lint help
+.PHONY: up down seed db swag test test-unit test-integration build lint help
 
 # ── Docker ────────────────────────────────────────────────────────────────────
 
 ## up: Build and start all services (app + postgres)
 up:
 	docker compose up --build -d
-	@echo "Service is up at http://localhost:8080"
+	@echo "Service:   http://localhost:8080"
+	@echo "Swagger:   http://localhost:8080/swagger/"
 
 ## down: Stop and remove containers and volumes
 down:
@@ -14,6 +15,15 @@ down:
 ## db: Open psql in the running postgres container
 db:
 	docker compose exec postgres psql -U booking -d booking
+
+# ── Swagger ───────────────────────────────────────────────────────────────────
+
+bruno:
+
+## swag: Generate Swagger docs (requires: go install github.com/swaggo/swag/cmd/swag@latest)
+swag:
+	swag init -g cmd/server/main.go -o docs --parseDependency --parseInternal
+	@echo "Docs generated in docs/"
 
 # ── Seed ──────────────────────────────────────────────────────────────────────
 

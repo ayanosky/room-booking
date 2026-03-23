@@ -209,3 +209,68 @@ CONFERENCE_SERVICE_URL=https://conference.internal
 **Таймаут** на запрос к конференц-сервису — 2 секунды (отдельный контекст поверх основного). Это меньше типичного HTTP timeout браузера и позволяет вернуть ответ клиенту в разумное время даже при медленном внешнем сервисе.
 
 **Расширяемость**: `ConferenceService` — это порт (`ports/out/conference.go`). Реальная реализация подключается через `CONFERENCE_SERVICE_URL`, мок — по умолчанию. Добавить retry-логику или circuit breaker можно в `adapters/conference/client.go` без изменения бизнес-логики.
+
+---
+
+## Swagger-документация
+
+### Быстрый старт
+
+```bash
+# 1. Установить кодогенератор (один раз)
+go install github.com/swaggo/swag/cmd/swag@latest
+
+# 2. Сгенерировать документацию из аннотаций
+make swag
+
+# 3. Запустить сервис
+make up
+
+# 4. Открыть Swagger UI
+open http://localhost:8080/swagger/
+```
+
+### Как пользоваться Swagger UI
+
+1. Открыть `http://localhost:8080/swagger/`
+2. Нажать **POST /dummyLogin** → **Try it out** → указать `{"role": "user"}` → **Execute**
+3. Скопировать значение поля `token` из ответа (только сам токен, без кавычек)
+4. Нажать кнопку **Authorize** (замок вверху страницы)
+5. В поле `BearerAuth (apiKey)` ввести: `Bearer eyJ...` (слово Bearer, пробел, затем токен)
+6. Нажать **Authorize** → **Close**
+7. Теперь все защищённые эндпоинты доступны для тестирования
+
+> **Важно**: поле `BearerAuth` — тип `apiKey`, значение передаётся напрямую в заголовок `Authorization`.
+> Поэтому нужно вводить токен **с префиксом** `Bearer ` — именно так: `Bearer eyJhbGci...`
+> Если ввести только токен без `Bearer ` — сервер вернёт 401.
+
+### Структура аннотаций
+
+Главная аннотация API находится в `cmd/server/main.go`:
+```go
+// @title           Room Booking API
+// @version         1.0
+// @host            localhost:8080
+// @securityDefinitions.apikey  BearerAuth
+```
+
+Аннотации к каждому эндпоинту — в файлах `internal/adapters/http/*_handler.go`:
+```go
+// @Summary      Создать бронь
+// @Tags         Bookings
+// @Security     BearerAuth
+// @Param        body  body  dto.CreateBookingRequest  true  "Данные"
+// @Success      201   {object}  dto.CreateBookingResponse
+// @Router       /bookings/create [post]
+```
+
+Схемы берутся из `internal/dto/*.go` — поля с тегами `example:` отображаются как примеры в UI.
+
+### Регенерация после изменений
+
+При добавлении нового эндпоинта или изменении DTO достаточно запустить:
+```bash
+make swag
+```
+
+Файлы `docs/docs.go`, `docs/swagger.json`, `docs/swagger.yaml` будут обновлены автоматически.

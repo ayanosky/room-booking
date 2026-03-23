@@ -8,6 +8,21 @@ import (
 	"github.com/room-booking/internal/dto"
 )
 
+// handleListSlots возвращает доступные слоты переговорки на дату.
+//
+// @Summary      Доступные слоты переговорки на дату
+// @Description  Возвращает слоты, не занятые активной бронью, для указанной переговорки на указанную дату. Самый нагруженный эндпоинт (SLI времени ответа — 200 мс). Если у переговорки нет расписания или дата не входит в расписание — возвращается пустой список.
+// @Tags         Slots
+// @Produce      json
+// @Security     BearerAuth
+// @Param        roomId  path      string  true  "UUID переговорки"
+// @Param        date    query     string  true  "Дата в формате YYYY-MM-DD (например: 2024-06-10). Обязательный параметр; при отсутствии — 400."
+// @Success      200     {object}  dto.ListSlotsResponse  "Список доступных слотов. Пустой список, если нет расписания или слотов на дату."
+// @Failure      400     {object}  dto.ErrorResponse      "Отсутствует или некорректен параметр date"
+// @Failure      401     {object}  dto.ErrorResponse      "Не авторизован"
+// @Failure      404     {object}  dto.ErrorResponse      "Переговорка не найдена"
+// @Failure      500     {object}  dto.ErrorResponse      "Внутренняя ошибка сервера"
+// @Router       /rooms/{roomId}/slots/list [get]
 func (h *Handler) handleListSlots(w http.ResponseWriter, r *http.Request) {
 	roomID, err := parseUUID(r.PathValue("roomId"))
 	if err != nil {
