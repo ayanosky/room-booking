@@ -19,7 +19,13 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"time"
 
+	_ "github.com/lib/pq"
+	"github.com/pressly/goose/v3"
+	httpSwagger "github.com/swaggo/http-swagger/v2"
+
+	_ "github.com/room-booking/docs"
 	conferenceadapter "github.com/room-booking/internal/adapters/conference"
 	httpadapter "github.com/room-booking/internal/adapters/http"
 	pgadapter "github.com/room-booking/internal/adapters/postgres"
@@ -29,12 +35,8 @@ import (
 	appschedules "github.com/room-booking/internal/app/schedules"
 	appslots "github.com/room-booking/internal/app/slots"
 	appusers "github.com/room-booking/internal/app/users"
-	_ "github.com/room-booking/docs"
 	"github.com/room-booking/internal/migrationfs"
 	"github.com/room-booking/internal/ports/out"
-	_ "github.com/lib/pq"
-	"github.com/pressly/goose/v3"
-	httpSwagger "github.com/swaggo/http-swagger/v2"
 )
 
 func main() {
@@ -51,18 +53,18 @@ func main() {
 	if err != nil {
 		log.Fatalf("connect db: %v", err)
 	}
-	defer db.Close()
+	defer func() { _ = db.Close() }()
 
 	if err := runMigrations(db); err != nil {
 		log.Fatalf("migrations: %v", err)
 	}
 
 	// Repositories
-	userRepo     := pgadapter.NewUserRepo(db)
-	roomRepo     := pgadapter.NewRoomRepo(db)
+	userRepo := pgadapter.NewUserRepo(db)
+	roomRepo := pgadapter.NewRoomRepo(db)
 	scheduleRepo := pgadapter.NewScheduleRepo(db)
-	slotRepo     := pgadapter.NewSlotRepo(db)
-	bookingRepo  := pgadapter.NewBookingRepo(db)
+	slotRepo := pgadapter.NewSlotRepo(db)
+	bookingRepo := pgadapter.NewBookingRepo(db)
 
 	// Conference service
 	var conferenceSvc out.ConferenceService
@@ -75,12 +77,12 @@ func main() {
 	}
 
 	// Services
-	authSvc     := appauth.NewService(jwtSecret)
-	userSvc     := appusers.NewService(userRepo, authSvc)
-	roomSvc     := approoms.NewService(roomRepo)
+	authSvc := appauth.NewService(jwtSecret)
+	userSvc := appusers.NewService(userRepo, authSvc)
+	roomSvc := approoms.NewService(roomRepo)
 	scheduleSvc := appschedules.NewService(roomRepo, scheduleRepo)
-	slotSvc     := appslots.NewService(roomRepo, scheduleRepo, slotRepo)
-	bookingSvc  := appbookings.NewService(bookingRepo, slotRepo, conferenceSvc)
+	slotSvc := appslots.NewService(roomRepo, scheduleRepo, slotRepo)
+	bookingSvc := appbookings.NewService(bookingRepo, slotRepo, conferenceSvc)
 
 	// HTTP
 	mux := http.NewServeMux()
@@ -93,7 +95,15 @@ func main() {
 	addr := ":8080"
 	log.Printf("Starting server on %s", addr)
 	log.Printf("Swagger UI: http://localhost:8080/swagger/")
-	if err := http.ListenAndServe(addr, mux); err != nil {
+	server := &http.Server{
+		Addr:              addr,
+		Handler:           mux,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+	if err := server.ListenAndServe(); err != nil {
 		log.Fatalf("server: %v", err)
 	}
 }

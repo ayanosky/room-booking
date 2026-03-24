@@ -11,7 +11,7 @@ import (
 
 // Fixed UUIDs for dummy login
 var (
-	AdminUserID = uuid.MustParse("00000000-0000-0000-0000-000000000001")
+	AdminUserID   = uuid.MustParse("00000000-0000-0000-0000-000000000001")
 	RegularUserID = uuid.MustParse("00000000-0000-0000-0000-000000000002")
 )
 

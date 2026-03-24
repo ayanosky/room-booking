@@ -4,8 +4,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/room-booking/internal/domain"
 	"github.com/google/uuid"
+
+	"github.com/room-booking/internal/domain"
 )
 
 type SlotRepository interface {

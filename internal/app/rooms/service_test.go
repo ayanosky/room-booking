@@ -5,12 +5,13 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/room-booking/internal/app/rooms"
-	"github.com/room-booking/internal/domain"
-	"github.com/room-booking/tests/mocks"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
+
+	"github.com/room-booking/internal/app/rooms"
+	"github.com/room-booking/internal/domain"
+	"github.com/room-booking/tests/mocks"
 )
 
 func TestCreateRoom_Success(t *testing.T) {
@@ -68,4 +69,3 @@ func TestListRooms_Empty(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, result)
 }
-

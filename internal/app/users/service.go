@@ -6,11 +6,12 @@ import (
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
+	"golang.org/x/crypto/bcrypt"
+
 	"github.com/room-booking/internal/app/auth"
 	"github.com/room-booking/internal/domain"
 	"github.com/room-booking/internal/ports/out"
-	"github.com/google/uuid"
-	"golang.org/x/crypto/bcrypt"
 )
 
 // bcryptCost — 12 достаточно для продакшена и не слишком медленно (≈300ms на modern CPU).

@@ -5,10 +5,11 @@ import (
 	"net/http"
 	"strconv"
 
+	"github.com/google/uuid"
+
 	"github.com/room-booking/internal/app/auth"
 	"github.com/room-booking/internal/dto"
 	"github.com/room-booking/internal/ports/in"
-	"github.com/google/uuid"
 )
 
 // Handler wires together all HTTP handlers for the booking service.
@@ -42,18 +43,18 @@ func NewHandler(
 func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	authed := authMiddleware(h.authSvc)
 	admin := func(fn http.HandlerFunc) http.Handler { return authed(http.HandlerFunc(requireRole("admin", fn))) }
-	user  := func(fn http.HandlerFunc) http.Handler { return authed(http.HandlerFunc(requireRole("user", fn))) }
+	user := func(fn http.HandlerFunc) http.Handler { return authed(http.HandlerFunc(requireRole("user", fn))) }
 
 	// Info
 	mux.HandleFunc("/_info", h.handleInfo)
 
 	// Auth (no authentication required)
 	mux.HandleFunc("POST /dummyLogin", h.handleDummyLogin)
-	mux.HandleFunc("POST /register",   h.handleRegister)
-	mux.HandleFunc("POST /login",      h.handleLogin)
+	mux.HandleFunc("POST /register", h.handleRegister)
+	mux.HandleFunc("POST /login", h.handleLogin)
 
 	// Rooms
-	mux.Handle("GET /rooms/list",   authed(http.HandlerFunc(h.handleListRooms)))
+	mux.Handle("GET /rooms/list", authed(http.HandlerFunc(h.handleListRooms)))
 	mux.Handle("POST /rooms/create", admin(h.handleCreateRoom))
 
 	// Schedules
@@ -63,9 +64,9 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.Handle("GET /rooms/{roomId}/slots/list", authed(http.HandlerFunc(h.handleListSlots)))
 
 	// Bookings
-	mux.Handle("POST /bookings/create",             user(h.handleCreateBooking))
-	mux.Handle("GET /bookings/list",               admin(h.handleListAllBookings))
-	mux.Handle("GET /bookings/my",                  user(h.handleMyBookings))
+	mux.Handle("POST /bookings/create", user(h.handleCreateBooking))
+	mux.Handle("GET /bookings/list", admin(h.handleListAllBookings))
+	mux.Handle("GET /bookings/my", user(h.handleMyBookings))
 	mux.Handle("POST /bookings/{bookingId}/cancel", user(h.handleCancelBooking))
 }
 
@@ -99,7 +100,7 @@ func parsePagination(w http.ResponseWriter, r *http.Request) (page, pageSize int
 func writeJSON(w http.ResponseWriter, status int, v interface{}) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	json.NewEncoder(w).Encode(v)
+	_ = json.NewEncoder(w).Encode(v)
 }
 
 func writeError(w http.ResponseWriter, status int, code, message string) {

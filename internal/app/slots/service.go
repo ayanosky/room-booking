@@ -7,9 +7,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
+
 	"github.com/room-booking/internal/domain"
 	"github.com/room-booking/internal/ports/out"
-	"github.com/google/uuid"
 )
 
 type Service struct {
@@ -37,7 +38,10 @@ func (s *Service) ListAvailableSlots(ctx context.Context, roomID uuid.UUID, date
 
 	// Get schedule (if none, return empty)
 	schedule, err := s.scheduleRepo.GetByRoomID(ctx, roomID)
-	if err != nil || schedule == nil {
+	if err != nil {
+		return nil, err
+	}
+	if schedule == nil {
 		return []domain.Slot{}, nil
 	}
 

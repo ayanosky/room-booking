@@ -5,12 +5,12 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"strings"
 	"time"
 
-	"github.com/room-booking/internal/domain"
 	"github.com/google/uuid"
 	"github.com/lib/pq"
+
+	"github.com/room-booking/internal/domain"
 )
 
 type SlotRepo struct {
@@ -25,28 +25,31 @@ func (r *SlotRepo) UpsertSlots(ctx context.Context, slots []domain.Slot) error {
 	if len(slots) == 0 {
 		return nil
 	}
-	values := make([]string, 0, len(slots))
-	args := make([]interface{}, 0, len(slots)*4)
-	for i, s := range slots {
-		base := i * 4
-		values = append(values, fmt.Sprintf("($%d,$%d,$%d,$%d)", base+1, base+2, base+3, base+4))
-		args = append(args, s.ID, s.RoomID, s.Start, s.End)
-	}
-	query := fmt.Sprintf(
-		`INSERT INTO slots (id, room_id, start_time, end_time) VALUES %s ON CONFLICT (id) DO NOTHING`,
-		strings.Join(values, ","),
-	)
-	_, err := r.db.ExecContext(ctx, query, args...)
+	tx, err := r.db.BeginTx(ctx, nil)
 	if err != nil {
-		// exclusion_violation (23P01) — overlapping slot, should never happen with
-		// correct generateSlots logic, but we surface it clearly just in case.
-		var pgErr *pq.Error
-		if errors.As(err, &pgErr) && pgErr.Code == "23P01" {
-			return fmt.Errorf("%w: overlapping slot detected", domain.ErrInvalidRequest)
-		}
 		return err
 	}
-	return nil
+	stmt, err := tx.PrepareContext(ctx, `INSERT INTO slots (id, room_id, start_time, end_time) VALUES ($1, $2, $3, $4) ON CONFLICT (id) DO NOTHING`)
+	if err != nil {
+		_ = tx.Rollback()
+		return err
+	}
+	defer func() { _ = stmt.Close() }()
+
+	for _, s := range slots {
+		if _, err := stmt.ExecContext(ctx, s.ID, s.RoomID, s.Start, s.End); err != nil {
+			_ = tx.Rollback()
+			// exclusion_violation (23P01) — overlapping slot, should never happen with
+			// correct generateSlots logic, but we surface it clearly just in case.
+			var pgErr *pq.Error
+			if errors.As(err, &pgErr) && pgErr.Code == "23P01" {
+				return fmt.Errorf("%w: overlapping slot detected", domain.ErrInvalidRequest)
+			}
+			return err
+		}
+	}
+
+	return tx.Commit()
 }
 
 func (r *SlotRepo) ListAvailable(ctx context.Context, roomID uuid.UUID, date time.Time) ([]domain.Slot, error) {
@@ -68,7 +71,7 @@ func (r *SlotRepo) ListAvailable(ctx context.Context, roomID uuid.UUID, date tim
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var slots []domain.Slot
 	for rows.Next() {
 		var s domain.Slot

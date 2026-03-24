@@ -5,8 +5,9 @@ import (
 	"database/sql"
 	"errors"
 
-	"github.com/room-booking/internal/domain"
 	"github.com/google/uuid"
+
+	"github.com/room-booking/internal/domain"
 )
 
 type RoomRepo struct {
@@ -30,7 +31,7 @@ func (r *RoomRepo) List(ctx context.Context) ([]domain.Room, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var rooms []domain.Room
 	for rows.Next() {
 		var room domain.Room

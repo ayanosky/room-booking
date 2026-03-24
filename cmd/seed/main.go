@@ -78,9 +78,11 @@ func request(method, path string, body interface{}, token string) (map[string]in
 	if err != nil {
 		log.Fatalf("do request %s %s: %v", method, path, err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	var result map[string]interface{}
-	json.NewDecoder(resp.Body).Decode(&result)
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		log.Fatalf("decode response %s %s: %v", method, path, err)
+	}
 	return result, resp.StatusCode
 }
 
@@ -90,7 +92,7 @@ func healthCheck() error {
 	if err != nil {
 		return err
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close()
 	if resp.StatusCode != 200 {
 		return fmt.Errorf("status %d", resp.StatusCode)
 	}
@@ -161,10 +163,10 @@ type scheduleSeed struct {
 
 func seedSchedules(adminToken string, roomIDs []string) {
 	schedules := []scheduleSeed{
-		{[]int{1, 2, 3, 4, 5}, "09:00", "18:00"}, // Alpha: Mon-Fri full day
-		{[]int{1, 2, 3, 4, 5}, "10:00", "17:00"}, // Beta:  Mon-Fri
+		{[]int{1, 2, 3, 4, 5}, "09:00", "18:00"},       // Alpha: Mon-Fri full day
+		{[]int{1, 2, 3, 4, 5}, "10:00", "17:00"},       // Beta:  Mon-Fri
 		{[]int{1, 2, 3, 4, 5, 6, 7}, "08:00", "22:00"}, // Gamma: every day
-		{[]int{2, 4}, "13:00", "17:00"},           // Delta: Tue & Thu afternoons
+		{[]int{2, 4}, "13:00", "17:00"},                // Delta: Tue & Thu afternoons
 	}
 	for i, roomID := range roomIDs {
 		if i >= len(schedules) {

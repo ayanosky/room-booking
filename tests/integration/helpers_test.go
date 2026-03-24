@@ -11,6 +11,10 @@ import (
 	"os"
 	"testing"
 
+	_ "github.com/lib/pq"
+	"github.com/pressly/goose/v3"
+	"github.com/stretchr/testify/require"
+
 	conferenceadapter "github.com/room-booking/internal/adapters/conference"
 	httpadapter "github.com/room-booking/internal/adapters/http"
 	pgadapter "github.com/room-booking/internal/adapters/postgres"
@@ -20,9 +24,6 @@ import (
 	appschedules "github.com/room-booking/internal/app/schedules"
 	appslots "github.com/room-booking/internal/app/slots"
 	appusers "github.com/room-booking/internal/app/users"
-	_ "github.com/lib/pq"
-	"github.com/pressly/goose/v3"
-	"github.com/stretchr/testify/require"
 )
 
 const testJWTSecret = "test-secret"
@@ -66,7 +67,7 @@ func newTestServer(t *testing.T) (*httptest.Server, func()) {
 	srv := httptest.NewServer(mux)
 	return srv, func() {
 		srv.Close()
-		db.Close()
+		_ = db.Close()
 	}
 }
 

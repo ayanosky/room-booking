@@ -39,7 +39,7 @@ type Room struct {
 type Schedule struct {
 	ID         uuid.UUID
 	RoomID     uuid.UUID
-	DaysOfWeek []int // 1=Mon .. 7=Sun (ISO weekday)
+	DaysOfWeek []int  // 1=Mon .. 7=Sun (ISO weekday)
 	StartTime  string // HH:MM
 	EndTime    string // HH:MM
 }

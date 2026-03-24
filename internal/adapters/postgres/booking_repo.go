@@ -6,9 +6,10 @@ import (
 	"errors"
 	"time"
 
-	"github.com/room-booking/internal/domain"
 	"github.com/google/uuid"
 	"github.com/lib/pq"
+
+	"github.com/room-booking/internal/domain"
 )
 
 type BookingRepo struct {
@@ -67,7 +68,7 @@ func (r *BookingRepo) ListAll(ctx context.Context, offset, limit int) ([]domain.
 	if err != nil {
 		return nil, 0, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	bookings, err := scanBookings(rows)
 	return bookings, total, err
 }
@@ -83,7 +84,7 @@ func (r *BookingRepo) ListByUserFuture(ctx context.Context, userID uuid.UUID, no
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	return scanBookings(rows)
 }
 

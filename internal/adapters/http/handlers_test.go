@@ -9,13 +9,14 @@ import (
 	"testing"
 	"time"
 
-	appauth "github.com/room-booking/internal/app/auth"
-	httpadapter "github.com/room-booking/internal/adapters/http"
-	"github.com/room-booking/internal/domain"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
+
+	httpadapter "github.com/room-booking/internal/adapters/http"
+	appauth "github.com/room-booking/internal/app/auth"
+	"github.com/room-booking/internal/domain"
 )
 
 const testSecret = "handler-test-secret"

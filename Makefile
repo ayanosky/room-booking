@@ -65,6 +65,10 @@ build:
 lint:
 	golangci-lint run ./...
 
+## lint-fix: Run golangci-lint with auto-fix (gofmt, goimports)
+lint-fix:
+	golangci-lint run --fix ./...
+
 ## help: Show available commands
 help:
 	@echo "Available commands:"

@@ -5,9 +5,10 @@ import (
 	"database/sql"
 	"errors"
 
-	"github.com/room-booking/internal/domain"
 	"github.com/google/uuid"
 	"github.com/lib/pq"
+
+	"github.com/room-booking/internal/domain"
 )
 
 type UserRepo struct {

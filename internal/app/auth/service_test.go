@@ -4,9 +4,10 @@ import (
 	"context"
 	"testing"
 
-	"github.com/room-booking/internal/app/auth"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/room-booking/internal/app/auth"
 )
 
 func TestDummyLogin_Admin(t *testing.T) {

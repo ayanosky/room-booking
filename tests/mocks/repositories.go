@@ -4,9 +4,10 @@ import (
 	"context"
 	"time"
 
-	"github.com/room-booking/internal/domain"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/mock"
+
+	"github.com/room-booking/internal/domain"
 )
 
 // UserRepository mock

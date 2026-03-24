@@ -1,0 +1,98 @@
+version: "2"
+
+run:
+  timeout: 5m
+  modules-download-mode: readonly
+  issues-exit-code: 1
+
+linters:
+  default: none
+  enable:
+    - errcheck
+    - govet
+    - staticcheck
+    - unused
+    - misspell
+    - whitespace
+    - cyclop
+    - funlen
+    - gocognit
+    - nestif
+    - errorlint
+    - nilerr
+    - exhaustive
+    - gosec
+    - testifylint
+    - thelper
+    - prealloc
+  settings:
+    errcheck:
+      check-type-assertions: false
+      check-blank: false
+    misspell:
+      locale: US
+      ignore-rules:
+        - cancelled
+        - behaviour
+    cyclop:
+      max-complexity: 15
+    funlen:
+      lines: 80
+      statements: 50
+    gocognit:
+      min-complexity: 20
+    nestif:
+      min-complexity: 5
+    gosec:
+      excludes:
+        - G404
+      severity: medium
+      confidence: medium
+    staticcheck:
+      checks: ["all", "-ST1000"]
+    testifylint:
+      enable-all: true
+    exhaustive:
+      default-signifies-exhaustive: true
+  exclusions:
+    rules:
+      - path: "_test\\.go"
+        linters:
+          - funlen
+          - gocognit
+          - cyclop
+          - nestif
+          - gosec
+      - path: "cmd/seed"
+        linters:
+          - funlen
+          - gocognit
+          - cyclop
+      - path: "docs/"
+        linters:
+          - all
+      - path: "internal/migrationfs"
+        linters:
+          - all
+      - path: "internal/adapters/postgres/schedule_repo\\.go"
+        linters:
+          - gosec
+        text: "G115"
+      - text: "SA1019:"
+        linters:
+          - staticcheck
+      - text: "Error return value of `.*\\.Body\\.Close` is not checked"
+        linters:
+          - errcheck
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/room-booking
+
+issues:
+  max-same-issues: 50

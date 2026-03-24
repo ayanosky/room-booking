@@ -4,15 +4,16 @@ import (
 	"context"
 	"testing"
 
-	appauth "github.com/room-booking/internal/app/auth"
-	"github.com/room-booking/internal/app/users"
-	"github.com/room-booking/internal/domain"
-	"github.com/room-booking/tests/mocks"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/crypto/bcrypt"
+
+	appauth "github.com/room-booking/internal/app/auth"
+	"github.com/room-booking/internal/app/users"
+	"github.com/room-booking/internal/domain"
+	"github.com/room-booking/tests/mocks"
 )
 
 func newSvc(repo *mocks.UserRepository) *users.Service {

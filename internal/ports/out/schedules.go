@@ -3,8 +3,9 @@ package out
 import (
 	"context"
 
-	"github.com/room-booking/internal/domain"
 	"github.com/google/uuid"
+
+	"github.com/room-booking/internal/domain"
 )
 
 type ScheduleRepository interface {

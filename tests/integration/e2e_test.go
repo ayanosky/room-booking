@@ -45,10 +45,10 @@ func TestE2E_CreateRoomScheduleBooking(t *testing.T) {
 
 	var schedBody struct {
 		Schedule struct {
-			ID         string `json:"id"`
-			RoomID     string `json:"roomId"`
-			StartTime  string `json:"startTime"`
-			EndTime    string `json:"endTime"`
+			ID        string `json:"id"`
+			RoomID    string `json:"roomId"`
+			StartTime string `json:"startTime"`
+			EndTime   string `json:"endTime"`
 		} `json:"schedule"`
 	}
 	decodeBody(t, resp, &schedBody)
@@ -94,7 +94,9 @@ func TestE2E_CreateRoomScheduleBooking(t *testing.T) {
 	resp = get(t, srv, sprintf("/rooms/%s/slots/list?date=2030-01-07", roomID), userToken)
 	assertStatusCode(t, resp, http.StatusOK)
 	var slotsBody2 struct {
-		Slots []struct{ ID string `json:"id"` } `json:"slots"`
+		Slots []struct {
+			ID string `json:"id"`
+		} `json:"slots"`
 	}
 	decodeBody(t, resp, &slotsBody2)
 	assert.Len(t, slotsBody2.Slots, 3, "booked slot should not appear in available list")
@@ -136,7 +138,11 @@ func TestE2E_CancelBooking(t *testing.T) {
 	// Create room + schedule
 	resp := post(t, srv, "/rooms/create", map[string]interface{}{"name": "Beta Room"}, adminToken)
 	assertStatusCode(t, resp, http.StatusCreated)
-	var roomBody struct{ Room struct{ ID string `json:"id"` } `json:"room"` }
+	var roomBody struct {
+		Room struct {
+			ID string `json:"id"`
+		} `json:"room"`
+	}
 	decodeBody(t, resp, &roomBody)
 	roomID := roomBody.Room.ID
 
@@ -151,7 +157,9 @@ func TestE2E_CancelBooking(t *testing.T) {
 	resp = get(t, srv, sprintf("/rooms/%s/slots/list?date=2030-01-07", roomID), userToken)
 	assertStatusCode(t, resp, http.StatusOK)
 	var slotsBody struct {
-		Slots []struct{ ID string `json:"id"` } `json:"slots"`
+		Slots []struct {
+			ID string `json:"id"`
+		} `json:"slots"`
 	}
 	decodeBody(t, resp, &slotsBody)
 	require.NotEmpty(t, slotsBody.Slots)
@@ -184,7 +192,9 @@ func TestE2E_CancelBooking(t *testing.T) {
 	resp = get(t, srv, sprintf("/rooms/%s/slots/list?date=2030-01-07", roomID), userToken)
 	assertStatusCode(t, resp, http.StatusOK)
 	var slotsBody2 struct {
-		Slots []struct{ ID string `json:"id"` } `json:"slots"`
+		Slots []struct {
+			ID string `json:"id"`
+		} `json:"slots"`
 	}
 	decodeBody(t, resp, &slotsBody2)
 	assert.Len(t, slotsBody2.Slots, 2, "cancelled slot should be available again")
@@ -205,7 +215,11 @@ func TestE2E_DuplicateSchedule(t *testing.T) {
 
 	resp := post(t, srv, "/rooms/create", map[string]interface{}{"name": "Gamma Room"}, adminToken)
 	assertStatusCode(t, resp, http.StatusCreated)
-	var rb struct{ Room struct{ ID string `json:"id"` } `json:"room"` }
+	var rb struct {
+		Room struct {
+			ID string `json:"id"`
+		} `json:"room"`
+	}
 	decodeBody(t, resp, &rb)
 	roomID := rb.Room.ID
 
@@ -230,7 +244,11 @@ func TestE2E_AdminCannotBook(t *testing.T) {
 
 	resp := post(t, srv, "/rooms/create", map[string]interface{}{"name": "Delta Room"}, adminToken)
 	assertStatusCode(t, resp, http.StatusCreated)
-	var rb struct{ Room struct{ ID string `json:"id"` } `json:"room"` }
+	var rb struct {
+		Room struct {
+			ID string `json:"id"`
+		} `json:"room"`
+	}
 	decodeBody(t, resp, &rb)
 	roomID := rb.Room.ID
 
@@ -244,7 +262,9 @@ func TestE2E_AdminCannotBook(t *testing.T) {
 	resp = get(t, srv, sprintf("/rooms/%s/slots/list?date=2030-01-07", roomID), adminToken)
 	assertStatusCode(t, resp, http.StatusOK)
 	var slotsBody struct {
-		Slots []struct{ ID string `json:"id"` } `json:"slots"`
+		Slots []struct {
+			ID string `json:"id"`
+		} `json:"slots"`
 	}
 	decodeBody(t, resp, &slotsBody)
 	require.NotEmpty(t, slotsBody.Slots)
@@ -263,7 +283,11 @@ func TestE2E_DoubleBooking(t *testing.T) {
 
 	resp := post(t, srv, "/rooms/create", map[string]interface{}{"name": "Epsilon Room"}, adminToken)
 	assertStatusCode(t, resp, http.StatusCreated)
-	var rb struct{ Room struct{ ID string `json:"id"` } `json:"room"` }
+	var rb struct {
+		Room struct {
+			ID string `json:"id"`
+		} `json:"room"`
+	}
 	decodeBody(t, resp, &rb)
 	roomID := rb.Room.ID
 
@@ -277,7 +301,9 @@ func TestE2E_DoubleBooking(t *testing.T) {
 	resp = get(t, srv, sprintf("/rooms/%s/slots/list?date=2030-01-07", roomID), userToken)
 	assertStatusCode(t, resp, http.StatusOK)
 	var slotsBody struct {
-		Slots []struct{ ID string `json:"id"` } `json:"slots"`
+		Slots []struct {
+			ID string `json:"id"`
+		} `json:"slots"`
 	}
 	decodeBody(t, resp, &slotsBody)
 	require.NotEmpty(t, slotsBody.Slots)
@@ -382,7 +408,11 @@ func TestE2E_BookingWithConferenceLink(t *testing.T) {
 	// Setup: room + schedule
 	resp := post(t, srv, "/rooms/create", map[string]interface{}{"name": "Conf Room"}, adminToken)
 	assertStatusCode(t, resp, http.StatusCreated)
-	var rb struct{ Room struct{ ID string `json:"id"` } `json:"room"` }
+	var rb struct {
+		Room struct {
+			ID string `json:"id"`
+		} `json:"room"`
+	}
 	decodeBody(t, resp, &rb)
 	roomID := rb.Room.ID
 
@@ -395,7 +425,9 @@ func TestE2E_BookingWithConferenceLink(t *testing.T) {
 	resp = get(t, srv, sprintf("/rooms/%s/slots/list?date=2030-01-07", roomID), userToken)
 	assertStatusCode(t, resp, http.StatusOK)
 	var slotsBody struct {
-		Slots []struct{ ID string `json:"id"` } `json:"slots"`
+		Slots []struct {
+			ID string `json:"id"`
+		} `json:"slots"`
 	}
 	decodeBody(t, resp, &slotsBody)
 	require.NotEmpty(t, slotsBody.Slots)
@@ -431,7 +463,11 @@ func TestE2E_BookingWithoutConferenceLink(t *testing.T) {
 
 	resp := post(t, srv, "/rooms/create", map[string]interface{}{"name": "No Conf Room"}, adminToken)
 	assertStatusCode(t, resp, http.StatusCreated)
-	var rb struct{ Room struct{ ID string `json:"id"` } `json:"room"` }
+	var rb struct {
+		Room struct {
+			ID string `json:"id"`
+		} `json:"room"`
+	}
 	decodeBody(t, resp, &rb)
 	roomID := rb.Room.ID
 
@@ -443,7 +479,9 @@ func TestE2E_BookingWithoutConferenceLink(t *testing.T) {
 	resp = get(t, srv, sprintf("/rooms/%s/slots/list?date=2030-01-07", roomID), userToken)
 	assertStatusCode(t, resp, http.StatusOK)
 	var slotsBody struct {
-		Slots []struct{ ID string `json:"id"` } `json:"slots"`
+		Slots []struct {
+			ID string `json:"id"`
+		} `json:"slots"`
 	}
 	decodeBody(t, resp, &slotsBody)
 	require.NotEmpty(t, slotsBody.Slots)

@@ -5,9 +5,10 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/google/uuid"
+
 	"github.com/room-booking/internal/app/auth"
 	"github.com/room-booking/internal/dto"
-	"github.com/google/uuid"
 )
 
 type contextKey string

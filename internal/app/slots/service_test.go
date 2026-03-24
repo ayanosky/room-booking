@@ -5,13 +5,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/room-booking/internal/app/slots"
-	"github.com/room-booking/internal/domain"
-	"github.com/room-booking/tests/mocks"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
+
+	"github.com/room-booking/internal/app/slots"
+	"github.com/room-booking/internal/domain"
+	"github.com/room-booking/tests/mocks"
 )
 
 var (
