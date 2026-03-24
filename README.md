@@ -12,6 +12,29 @@ docker compose up --build
 
 ---
 
+## Переменные окружения
+
+При клонировании репозитория скопируйте `.env.example` в `.env`:
+
+```bash
+cp .env.example .env
+```
+
+Отредактируйте `.env` при необходимости (по умолчанию значения подходят для локальной разработки):
+
+| Переменная               | Описание                               | По умолчанию                                                                            |
+|--------------------------|----------------------------------------|-----------------------------------------------------------------------------------------|
+| `POSTGRES_USER`          | Пользователь PostgreSQL                | `booking`                                                                               |
+| `POSTGRES_PASSWORD`      | Пароль PostgreSQL                      | `changeme`                                                                              |
+| `POSTGRES_DB`            | Имя БД                                 | `booking`                                                                               |
+| `DATABASE_URL`           | Connection string для приложения       | `host=postgres port=5432 user=booking password=changeme dbname=booking sslmode=disable` |
+| `JWT_SECRET`             | Секретный ключ для подписи JWT токенов | `change-this-secret-before-deploy`                                                      |
+| `CONFERENCE_SERVICE_URL` | (опционально) URL сервиса конференций  | не установлена — используется mock                                                      |
+
+⚠️ **Внимание:** Перед **production** развертыванием обязательно измените `JWT_SECRET` и `POSTGRES_PASSWORD` на безопасные значения!
+
+---
+
 ## Архитектура (Hexagonal / Ports & Adapters)
 
 ```
@@ -43,16 +66,16 @@ tests/
 
 ## Стек
 
-| Компонент | Технология |
-|---|---|
-| Язык | Go 1.22 |
-| БД | PostgreSQL 16 |
-| HTTP | `net/http` (стандартная библиотека, Go 1.22 mux) |
-| JWT | `github.com/golang-jwt/jwt/v5` |
-| Миграции | `github.com/pressly/goose/v3` |
-| Тесты | `testify` |
-| UUID | `github.com/google/uuid` |
-| Деплой | Docker Compose |
+| Компонент | Технология                     |
+|-----------|--------------------------------|
+| Язык      | Go 1.25                        |
+| БД        | PostgreSQL 16                  |
+| HTTP      | `net/http`                     |
+| JWT       | `github.com/golang-jwt/jwt/v5` |
+| Миграции  | `github.com/pressly/goose/v3`  |
+| Тесты     | `testify`                      |
+| UUID      | `github.com/google/uuid`       |
+| Деплой    | Docker Compose                 |
 
 ---
 
@@ -83,18 +106,20 @@ docker compose -f docker-compose.test.yml down -v
 
 ## API
 
-| Метод | Путь | Роль | Описание |
-|---|---|---|---|
-| GET | `/_info` | — | Health check |
-| POST | `/dummyLogin` | — | Получить тестовый JWT |
-| GET | `/rooms/list` | admin, user | Список переговорок |
-| POST | `/rooms/create` | admin | Создать переговорку |
-| POST | `/rooms/{roomId}/schedule/create` | admin | Создать расписание |
-| GET | `/rooms/{roomId}/slots/list?date=` | admin, user | Доступные слоты на дату |
-| POST | `/bookings/create` | user | Создать бронь |
-| GET | `/bookings/list` | admin | Все брони (пагинация) |
-| GET | `/bookings/my` | user | Мои будущие брони |
-| POST | `/bookings/{bookingId}/cancel` | user | Отменить свою бронь |
+| Метод | Путь                               | Роль        | Описание                              |
+|-------|------------------------------------|-------------|---------------------------------------|
+| GET   | `/_info`                           |      —      | Health check                          |
+| POST  | `/dummyLogin`                      |      —      | Получить тестовый JWT по роли         |
+| POST  | `/register`                        |      —      | Регистрация пользователя              |
+| POST  | `/login`                           |      —      | Авторизация по email и паролю         |
+| GET   | `/rooms/list`                      | admin, user | Список переговорок                    |
+| POST  | `/rooms/create`                    | admin       | Создать переговорку                   |
+| POST  | `/rooms/{roomId}/schedule/create`  | admin       | Создать расписание переговорки        |
+| GET   | `/rooms/{roomId}/slots/list?date=` | admin, user | Доступные слоты на дату               |
+| POST  | `/bookings/create`                 | user        | Создать бронь                         |
+| GET   | `/bookings/list`                   | admin       | Список всех броней                    |
+| GET   | `/bookings/my`                     | user        | Мои брони                             |
+| POST  | `/bookings/{bookingId}/cancel`     | user        | Отменить бронь                        |
 
 ---
 
@@ -190,14 +215,14 @@ CONFERENCE_SERVICE_URL=https://conference.internal
 
 **Общий принцип**: получение ссылки на конференцию — это **best-effort операция**. Сбой внешнего сервиса не должен мешать пользователю забронировать переговорку.
 
-| Сценарий | Поведение |
-|---|---|
-| `createConferenceLink: false` | Внешний сервис не вызывается, `conferenceLink: null` |
-| Сервис недоступен (таймаут, connection refused) | Бронь создана, `conferenceLink: null`, ошибка залогирована |
-| Сервис вернул HTTP 4xx/5xx | Бронь создана, `conferenceLink: null`, ошибка залогирована |
-| Сервис вернул пустую или невалидную ссылку | Бронь создана, `conferenceLink: null`, ошибка залогирована |
-| Ссылка получена, но запись в БД упала | Бронь создана (активна), `conferenceLink: null`, ошибка залогирована |
-| Всё успешно | Бронь создана, `conferenceLink: "https://..."` |
+| Сценарий                                        | Поведение                                                            |
+|-------------------------------------------------|----------------------------------------------------------------------|
+| `createConferenceLink: false`                   | Внешний сервис не вызывается, `conferenceLink: null`                 |
+| Сервис недоступен (таймаут, connection refused) | Бронь создана, `conferenceLink: null`, ошибка залогирована           |
+| Сервис вернул HTTP 4xx/5xx                      | Бронь создана, `conferenceLink: null`, ошибка залогирована           |
+| Сервис вернул пустую или невалидную ссылку      | Бронь создана, `conferenceLink: null`, ошибка залогирована           |
+| Ссылка получена, но запись в БД упала           | Бронь создана (активна), `conferenceLink: null`, ошибка залогирована |
+| Всё успешно                                     | Бронь создана, `conferenceLink: "https://..."`                       |
 
 **Порядок операций** намеренно такой:
 1. Бронь сохраняется в БД
@@ -207,8 +232,6 @@ CONFERENCE_SERVICE_URL=https://conference.internal
 Это гарантирует, что деградация внешнего сервиса не приводит к потере броней.
 
 **Таймаут** на запрос к конференц-сервису — 2 секунды (отдельный контекст поверх основного). Это меньше типичного HTTP timeout браузера и позволяет вернуть ответ клиенту в разумное время даже при медленном внешнем сервисе.
-
-**Расширяемость**: `ConferenceService` — это порт (`ports/out/conference.go`). Реальная реализация подключается через `CONFERENCE_SERVICE_URL`, мок — по умолчанию. Добавить retry-логику или circuit breaker можно в `adapters/conference/client.go` без изменения бизнес-логики.
 
 ---
 
@@ -233,7 +256,7 @@ open http://localhost:8080/swagger/
 ### Как пользоваться Swagger UI
 
 1. Открыть `http://localhost:8080/swagger/`
-2. Нажать **POST /dummyLogin** → **Try it out** → указать `{"role": "user"}` → **Execute**
+2. Нажать **POST /dummyLogin** → **Try it out** → указать нужную роль `{"role": "user"}` → **Execute**
 3. Скопировать значение поля `token` из ответа (только сам токен, без кавычек)
 4. Нажать кнопку **Authorize** (замок вверху страницы)
 5. В поле `BearerAuth (apiKey)` ввести: `Bearer eyJ...` (слово Bearer, пробел, затем токен)

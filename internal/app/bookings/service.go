@@ -14,7 +14,7 @@ import (
 type Service struct {
 	bookingRepo   out.BookingRepository
 	slotRepo      out.SlotRepository
-	conferenceSvc out.ConferenceService // optional: nil means disabled
+	conferenceSvc out.ConferenceService
 }
 
 func NewService(bookingRepo out.BookingRepository, slotRepo out.SlotRepository, conferenceSvc out.ConferenceService) *Service {
@@ -26,18 +26,15 @@ func NewService(bookingRepo out.BookingRepository, slotRepo out.SlotRepository, 
 }
 
 func (s *Service) CreateBooking(ctx context.Context, userID uuid.UUID, slotID uuid.UUID, createConferenceLink bool) (*domain.Booking, error) {
-	// Validate slot exists
 	slot, err := s.slotRepo.GetByID(ctx, slotID)
 	if err != nil {
 		return nil, domain.ErrSlotNotFound
 	}
 
-	// Reject past slots
 	if slot.Start.Before(time.Now().UTC()) {
 		return nil, domain.ErrSlotInPast
 	}
 
-	// Check for existing active booking (optimistic check before insert)
 	booked, err := s.bookingRepo.HasActiveBooking(ctx, slotID)
 	if err != nil {
 		return nil, err
@@ -46,7 +43,6 @@ func (s *Service) CreateBooking(ctx context.Context, userID uuid.UUID, slotID uu
 		return nil, domain.ErrSlotBooked
 	}
 
-	// Persist booking first — conference link is best-effort and must not block this.
 	booking := &domain.Booking{
 		ID:        uuid.New(),
 		SlotID:    slotID,
@@ -58,23 +54,15 @@ func (s *Service) CreateBooking(ctx context.Context, userID uuid.UUID, slotID uu
 		return nil, err
 	}
 
-	// Attempt to obtain conference link after the booking is safely stored.
-	// Any failure here is logged and swallowed — the booking is NOT rolled back.
-	// Rationale: conference links are a convenience feature; a degraded external
-	// service must not prevent users from making reservations.
 	if createConferenceLink && s.conferenceSvc != nil {
-		// Use a short-lived context so a slow conference service does not hold
-		// up the HTTP response beyond the overall request deadline.
 		confCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
 		defer cancel()
 
 		link, err := s.conferenceSvc.CreateLink(confCtx, booking.ID)
 		if err != nil {
-			// Non-fatal: log and continue without a link.
 			log.Printf("[bookings] conference link unavailable for booking %s: %v", booking.ID, err)
 		} else {
 			booking.ConferenceLink = &link
-			// Best-effort update — if this fails the booking still stands.
 			if _, updateErr := s.bookingRepo.UpdateConferenceLink(ctx, booking.ID, link); updateErr != nil {
 				log.Printf("[bookings] failed to persist conference link for booking %s: %v", booking.ID, updateErr)
 				booking.ConferenceLink = nil
@@ -93,7 +81,6 @@ func (s *Service) CancelBooking(ctx context.Context, userID uuid.UUID, bookingID
 	if booking.UserID != userID {
 		return nil, domain.ErrForbidden
 	}
-	// Idempotent: already cancelled → return current state without another UPDATE
 	if booking.Status == domain.BookingStatusCancelled {
 		return booking, nil
 	}

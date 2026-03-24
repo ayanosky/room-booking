@@ -59,14 +59,12 @@ func main() {
 		log.Fatalf("migrations: %v", err)
 	}
 
-	// Repositories
 	userRepo := pgadapter.NewUserRepo(db)
 	roomRepo := pgadapter.NewRoomRepo(db)
 	scheduleRepo := pgadapter.NewScheduleRepo(db)
 	slotRepo := pgadapter.NewSlotRepo(db)
 	bookingRepo := pgadapter.NewBookingRepo(db)
 
-	// Conference service
 	var conferenceSvc out.ConferenceService
 	if confURL := os.Getenv("CONFERENCE_SERVICE_URL"); confURL != "" {
 		log.Printf("Using real conference service at %s", confURL)
@@ -76,7 +74,6 @@ func main() {
 		conferenceSvc = conferenceadapter.NewMockClient()
 	}
 
-	// Services
 	authSvc := appauth.NewService(jwtSecret)
 	userSvc := appusers.NewService(userRepo, authSvc)
 	roomSvc := approoms.NewService(roomRepo)
@@ -84,12 +81,10 @@ func main() {
 	slotSvc := appslots.NewService(roomRepo, scheduleRepo, slotRepo)
 	bookingSvc := appbookings.NewService(bookingRepo, slotRepo, conferenceSvc)
 
-	// HTTP
 	mux := http.NewServeMux()
 	handler := httpadapter.NewHandler(authSvc, userSvc, roomSvc, scheduleSvc, slotSvc, bookingSvc)
 	handler.RegisterRoutes(mux)
 
-	// Swagger UI at /swagger/
 	mux.Handle("/swagger/", httpSwagger.WrapHandler)
 
 	addr := ":8080"

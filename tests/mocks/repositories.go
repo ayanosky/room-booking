@@ -10,7 +10,6 @@ import (
 	"github.com/room-booking/internal/domain"
 )
 
-// UserRepository mock
 type UserRepository struct {
 	mock.Mock
 }
@@ -36,7 +35,6 @@ func (m *UserRepository) GetByID(ctx context.Context, id uuid.UUID) (*domain.Use
 	return args.Get(0).(*domain.User), args.Error(1)
 }
 
-// RoomRepository mock
 type RoomRepository struct {
 	mock.Mock
 }
@@ -59,7 +57,6 @@ func (m *RoomRepository) GetByID(ctx context.Context, id uuid.UUID) (*domain.Roo
 	return args.Get(0).(*domain.Room), args.Error(1)
 }
 
-// ScheduleRepository mock
 type ScheduleRepository struct {
 	mock.Mock
 }
@@ -77,7 +74,6 @@ func (m *ScheduleRepository) GetByRoomID(ctx context.Context, roomID uuid.UUID) 
 	return args.Get(0).(*domain.Schedule), args.Error(1)
 }
 
-// SlotRepository mock
 type SlotRepository struct {
 	mock.Mock
 }
@@ -100,7 +96,6 @@ func (m *SlotRepository) GetByID(ctx context.Context, id uuid.UUID) (*domain.Slo
 	return args.Get(0).(*domain.Slot), args.Error(1)
 }
 
-// BookingRepository mock
 type BookingRepository struct {
 	mock.Mock
 }
@@ -149,7 +144,6 @@ func (m *BookingRepository) HasActiveBooking(ctx context.Context, slotID uuid.UU
 	return args.Bool(0), args.Error(1)
 }
 
-// ConferenceService mock
 type ConferenceService struct {
 	mock.Mock
 }

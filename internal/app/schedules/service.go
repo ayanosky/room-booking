@@ -23,18 +23,15 @@ func NewService(roomRepo out.RoomRepository, scheduleRepo out.ScheduleRepository
 }
 
 func (s *Service) CreateSchedule(ctx context.Context, roomID uuid.UUID, daysOfWeek []int, startTime, endTime string) (*domain.Schedule, error) {
-	// Validate room exists
 	if _, err := s.roomRepo.GetByID(ctx, roomID); err != nil {
 		return nil, domain.ErrRoomNotFound
 	}
 
-	// Check no existing schedule
 	existing, _ := s.scheduleRepo.GetByRoomID(ctx, roomID)
 	if existing != nil {
 		return nil, domain.ErrScheduleExists
 	}
 
-	// Validate days of week
 	if len(daysOfWeek) == 0 {
 		return nil, fmt.Errorf("%w: daysOfWeek must not be empty", domain.ErrInvalidRequest)
 	}
@@ -44,7 +41,6 @@ func (s *Service) CreateSchedule(ctx context.Context, roomID uuid.UUID, daysOfWe
 		}
 	}
 
-	// Validate time format and logic
 	if err := validateTime(startTime); err != nil {
 		return nil, fmt.Errorf("%w: invalid startTime", domain.ErrInvalidRequest)
 	}
@@ -54,7 +50,6 @@ func (s *Service) CreateSchedule(ctx context.Context, roomID uuid.UUID, daysOfWe
 	if !timeBefore(startTime, endTime) {
 		return nil, fmt.Errorf("%w: startTime must be before endTime", domain.ErrInvalidRequest)
 	}
-	// Must allow at least one 30-min slot
 	startMins := toMinutes(startTime)
 	endMins := toMinutes(endTime)
 	if endMins-startMins < 30 {

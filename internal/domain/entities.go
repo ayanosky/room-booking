@@ -6,13 +6,11 @@ import (
 	"github.com/google/uuid"
 )
 
-// Roles
 const (
 	RoleAdmin = "admin"
 	RoleUser  = "user"
 )
 
-// Booking statuses
 const (
 	BookingStatusActive    = "active"
 	BookingStatusCancelled = "cancelled"
@@ -24,7 +22,7 @@ type User struct {
 	ID           uuid.UUID
 	Email        string
 	Role         string
-	PasswordHash string // bcrypt hash, empty for dummy-login users
+	PasswordHash string
 	CreatedAt    time.Time
 }
 
@@ -39,9 +37,9 @@ type Room struct {
 type Schedule struct {
 	ID         uuid.UUID
 	RoomID     uuid.UUID
-	DaysOfWeek []int  // 1=Mon .. 7=Sun (ISO weekday)
-	StartTime  string // HH:MM
-	EndTime    string // HH:MM
+	DaysOfWeek []int
+	StartTime  string
+	EndTime    string
 }
 
 type Slot struct {

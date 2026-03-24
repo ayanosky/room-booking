@@ -39,8 +39,6 @@ func (r *SlotRepo) UpsertSlots(ctx context.Context, slots []domain.Slot) error {
 	for _, s := range slots {
 		if _, err := stmt.ExecContext(ctx, s.ID, s.RoomID, s.Start, s.End); err != nil {
 			_ = tx.Rollback()
-			// exclusion_violation (23P01) — overlapping slot, should never happen with
-			// correct generateSlots logic, but we surface it clearly just in case.
 			var pgErr *pq.Error
 			if errors.As(err, &pgErr) && pgErr.Code == "23P01" {
 				return fmt.Errorf("%w: overlapping slot detected", domain.ErrInvalidRequest)
@@ -55,9 +53,6 @@ func (r *SlotRepo) UpsertSlots(ctx context.Context, slots []domain.Slot) error {
 func (r *SlotRepo) ListAvailable(ctx context.Context, roomID uuid.UUID, date time.Time) ([]domain.Slot, error) {
 	dayStart := date
 	dayEnd := date.Add(24 * time.Hour)
-	// LEFT JOIN + IS NULL выгоднее NOT EXISTS при наличии индекса на bookings(slot_id):
-	// планировщик делает один проход по slots и один index lookup по bookings,
-	// а не коррелированный подзапрос для каждой строки.
 	rows, err := r.db.QueryContext(ctx, `
 		SELECT s.id, s.room_id, s.start_time, s.end_time
 		FROM slots s

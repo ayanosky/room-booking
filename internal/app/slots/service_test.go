@@ -64,10 +64,9 @@ func TestListAvailableSlots_DayNotInSchedule(t *testing.T) {
 	slotRepo := new(mocks.SlotRepository)
 	svc := slots.NewService(roomRepo, schedRepo, slotRepo)
 
-	// 2025-01-06 is Monday (ISO=1)
 	schedule := &domain.Schedule{
 		RoomID:     testRoomID,
-		DaysOfWeek: []int{6, 7}, // Saturday, Sunday only
+		DaysOfWeek: []int{6, 7},
 		StartTime:  "09:00",
 		EndTime:    "11:00",
 	}
@@ -85,10 +84,9 @@ func TestListAvailableSlots_Success(t *testing.T) {
 	slotRepo := new(mocks.SlotRepository)
 	svc := slots.NewService(roomRepo, schedRepo, slotRepo)
 
-	// 2025-01-06 is Monday (ISO=1)
 	schedule := &domain.Schedule{
 		RoomID:     testRoomID,
-		DaysOfWeek: []int{1}, // Monday
+		DaysOfWeek: []int{1},
 		StartTime:  "09:00",
 		EndTime:    "10:00",
 	}

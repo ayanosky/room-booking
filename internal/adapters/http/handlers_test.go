@@ -21,8 +21,6 @@ import (
 
 const testSecret = "handler-test-secret"
 
-// ── mocks ────────────────────────────────────────────────────────────────────
-
 type mockUserSvc struct{ mock.Mock }
 
 func (m *mockUserSvc) Register(ctx context.Context, email, password, role string) (*domain.User, error) {
@@ -94,8 +92,6 @@ func (m *mockBookingSvc) ListMyBookings(ctx context.Context, userID uuid.UUID) (
 	return args.Get(0).([]domain.Booking), args.Error(1)
 }
 
-// ── helpers ──────────────────────────────────────────────────────────────────
-
 func setupServer(t *testing.T) (*httptest.Server, *appauth.Service, *mockUserSvc, *mockRoomSvc, *mockScheduleSvc, *mockSlotSvc, *mockBookingSvc) {
 	t.Helper()
 	authSvc := appauth.NewService(testSecret)
@@ -146,13 +142,10 @@ func doRequest(t *testing.T, method, url string, body interface{}, token string)
 	return resp
 }
 
-// ── tests ─────────────────────────────────────────────────────────────────────
-
 func TestHandleInfo(t *testing.T) {
 	srv, _, _, _, _, _, _ := setupServer(t)
 	defer srv.Close()
 
-	// Spec says: return 200 for ANY request method
 	for _, method := range []string{http.MethodGet, http.MethodPost, http.MethodHead} {
 		req, err := http.NewRequest(method, srv.URL+"/_info", nil)
 		require.NoError(t, err)
@@ -487,8 +480,6 @@ func TestHandleCancelBooking_InvalidID(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, resp.StatusCode)
 }
 
-// ── /register ─────────────────────────────────────────────────────────────────
-
 func TestHandleRegister_Success(t *testing.T) {
 	srv, _, userSvc, _, _, _, _ := setupServer(t)
 	defer srv.Close()
@@ -548,8 +539,6 @@ func TestHandleRegister_InvalidBody(t *testing.T) {
 	resp := doRequest(t, http.MethodPost, srv.URL+"/register", nil, "")
 	assert.Equal(t, http.StatusBadRequest, resp.StatusCode)
 }
-
-// ── /login ────────────────────────────────────────────────────────────────────
 
 func TestHandleLogin_Success(t *testing.T) {
 	srv, _, userSvc, _, _, _, _ := setupServer(t)

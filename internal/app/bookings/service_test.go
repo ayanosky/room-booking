@@ -32,17 +32,13 @@ func pastSlot() *domain.Slot {
 	return &domain.Slot{ID: testSlotID, RoomID: uuid.New(), Start: start, End: start.Add(30 * time.Minute)}
 }
 
-// newSvc creates a service with no conference service (nil = disabled).
 func newSvc(bookingRepo *mocks.BookingRepository, slotRepo *mocks.SlotRepository) *bookings.Service {
 	return bookings.NewService(bookingRepo, slotRepo, nil)
 }
 
-// newSvcWithConference creates a service with a mock conference service.
 func newSvcWithConference(bookingRepo *mocks.BookingRepository, slotRepo *mocks.SlotRepository, confSvc *mocks.ConferenceService) *bookings.Service {
 	return bookings.NewService(bookingRepo, slotRepo, confSvc)
 }
-
-// ── CreateBooking ─────────────────────────────────────────────────────────────
 
 func TestCreateBooking_Success(t *testing.T) {
 	bookingRepo := new(mocks.BookingRepository)
@@ -95,8 +91,6 @@ func TestCreateBooking_SlotAlreadyBooked(t *testing.T) {
 	assert.ErrorIs(t, err, domain.ErrSlotBooked)
 }
 
-// ── Conference link ───────────────────────────────────────────────────────────
-
 func TestCreateBooking_WithConferenceLink_Success(t *testing.T) {
 	bookingRepo := new(mocks.BookingRepository)
 	slotRepo := new(mocks.SlotRepository)
@@ -119,7 +113,6 @@ func TestCreateBooking_WithConferenceLink_Success(t *testing.T) {
 }
 
 func TestCreateBooking_ConferenceServiceFails_BookingStillCreated(t *testing.T) {
-	// Key scenario: conference service is down — booking must succeed without a link.
 	bookingRepo := new(mocks.BookingRepository)
 	slotRepo := new(mocks.SlotRepository)
 	confSvc := new(mocks.ConferenceService)
@@ -132,17 +125,13 @@ func TestCreateBooking_ConferenceServiceFails_BookingStillCreated(t *testing.T) 
 		Return("", errors.New("conference service unavailable"))
 
 	booking, err := svc.CreateBooking(context.Background(), testUserID, testSlotID, true)
-	// Booking must succeed
 	require.NoError(t, err)
 	assert.Equal(t, domain.BookingStatusActive, booking.Status)
-	// No conference link, but no error
 	assert.Nil(t, booking.ConferenceLink)
-	// UpdateConferenceLink must NOT be called when CreateLink fails
 	bookingRepo.AssertNotCalled(t, "UpdateConferenceLink")
 }
 
 func TestCreateBooking_ConferenceLinkPersistFails_BookingStillReturned(t *testing.T) {
-	// Conference service returned a link, but DB update failed — booking still stands.
 	bookingRepo := new(mocks.BookingRepository)
 	slotRepo := new(mocks.SlotRepository)
 	confSvc := new(mocks.ConferenceService)
@@ -160,15 +149,13 @@ func TestCreateBooking_ConferenceLinkPersistFails_BookingStillReturned(t *testin
 	booking, err := svc.CreateBooking(context.Background(), testUserID, testSlotID, true)
 	require.NoError(t, err)
 	assert.Equal(t, domain.BookingStatusActive, booking.Status)
-	// Link is nil because persist failed
 	assert.Nil(t, booking.ConferenceLink)
 }
 
 func TestCreateBooking_NilConferenceService_IgnoresFlag(t *testing.T) {
-	// createConferenceLink=true but service is nil — should not panic.
 	bookingRepo := new(mocks.BookingRepository)
 	slotRepo := new(mocks.SlotRepository)
-	svc := newSvc(bookingRepo, slotRepo) // nil conference service
+	svc := newSvc(bookingRepo, slotRepo)
 
 	slotRepo.On("GetByID", mock.Anything, testSlotID).Return(futureSlot(), nil)
 	bookingRepo.On("HasActiveBooking", mock.Anything, testSlotID).Return(false, nil)
@@ -178,8 +165,6 @@ func TestCreateBooking_NilConferenceService_IgnoresFlag(t *testing.T) {
 	require.NoError(t, err)
 	assert.Nil(t, booking.ConferenceLink)
 }
-
-// ── CancelBooking ─────────────────────────────────────────────────────────────
 
 func TestCancelBooking_Success(t *testing.T) {
 	bookingRepo := new(mocks.BookingRepository)
@@ -233,8 +218,6 @@ func TestCancelBooking_NotFound(t *testing.T) {
 	_, err := svc.CancelBooking(context.Background(), testUserID, testBookingID)
 	assert.ErrorIs(t, err, domain.ErrBookingNotFound)
 }
-
-// ── ListAllBookings ───────────────────────────────────────────────────────────
 
 func TestListAllBookings(t *testing.T) {
 	bookingRepo := new(mocks.BookingRepository)

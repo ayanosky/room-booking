@@ -24,19 +24,16 @@ func NewService(roomRepo out.RoomRepository, scheduleRepo out.ScheduleRepository
 }
 
 func (s *Service) ListAvailableSlots(ctx context.Context, roomID uuid.UUID, dateStr string) ([]domain.Slot, error) {
-	// Validate room exists
 	if _, err := s.roomRepo.GetByID(ctx, roomID); err != nil {
 		return nil, domain.ErrRoomNotFound
 	}
 
-	// Validate date
 	date, err := time.Parse("2006-01-02", dateStr)
 	if err != nil {
 		return nil, fmt.Errorf("%w: invalid date format", domain.ErrInvalidRequest)
 	}
 	date = time.Date(date.Year(), date.Month(), date.Day(), 0, 0, 0, 0, time.UTC)
 
-	// Get schedule (if none, return empty)
 	schedule, err := s.scheduleRepo.GetByRoomID(ctx, roomID)
 	if err != nil {
 		return nil, err
@@ -45,9 +42,6 @@ func (s *Service) ListAvailableSlots(ctx context.Context, roomID uuid.UUID, date
 		return []domain.Slot{}, nil
 	}
 
-	// Check if date is in schedule's days of week
-	// Go weekday: Sunday=0, Monday=1 ... Saturday=6
-	// ISO: Monday=1 ... Sunday=7
 	goWeekday := int(date.Weekday())
 	isoWeekday := goWeekday
 	if isoWeekday == 0 {
@@ -64,7 +58,6 @@ func (s *Service) ListAvailableSlots(ctx context.Context, roomID uuid.UUID, date
 		return []domain.Slot{}, nil
 	}
 
-	// Generate and upsert slots for this date
 	generatedSlots := generateSlots(roomID, date, schedule)
 	if len(generatedSlots) > 0 {
 		if err := s.slotRepo.UpsertSlots(ctx, generatedSlots); err != nil {
@@ -72,7 +65,6 @@ func (s *Service) ListAvailableSlots(ctx context.Context, roomID uuid.UUID, date
 		}
 	}
 
-	// Return available (not booked) slots
 	return s.slotRepo.ListAvailable(ctx, roomID, date)
 }
 
@@ -84,7 +76,6 @@ func generateSlots(roomID uuid.UUID, date time.Time, schedule *domain.Schedule) 
 		slotStart := date.Add(time.Duration(cur) * time.Minute)
 		slotEnd := slotStart.Add(domain.SlotDuration)
 		slots = append(slots, domain.Slot{
-			// Deterministic UUID based on roomID + start time to ensure stable IDs
 			ID:     deterministicSlotID(roomID, slotStart),
 			RoomID: roomID,
 			Start:  slotStart,
@@ -94,8 +85,6 @@ func generateSlots(roomID uuid.UUID, date time.Time, schedule *domain.Schedule) 
 	return slots
 }
 
-// deterministicSlotID generates a stable UUID from roomID + start time
-// using UUID v5 (SHA-1 based namespace)
 func deterministicSlotID(roomID uuid.UUID, start time.Time) uuid.UUID {
 	namespace := uuid.MustParse("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
 	name := fmt.Sprintf("%s-%d", roomID.String(), start.Unix())

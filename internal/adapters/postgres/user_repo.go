@@ -55,7 +55,7 @@ func scanUser(row *sql.Row) (*domain.User, error) {
 	var u domain.User
 	if err := row.Scan(&u.ID, &u.Email, &u.Role, &u.PasswordHash, &u.CreatedAt); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, nil // not found → nil, nil (caller decides what to do)
+			return nil, nil
 		}
 		return nil, err
 	}

@@ -9,7 +9,6 @@ import (
 	"github.com/google/uuid"
 )
 
-// Fixed UUIDs for dummy login
 var (
 	AdminUserID   = uuid.MustParse("00000000-0000-0000-0000-000000000001")
 	RegularUserID = uuid.MustParse("00000000-0000-0000-0000-000000000002")
@@ -36,7 +35,6 @@ func (s *Service) DummyLogin(_ context.Context, role string) (string, error) {
 	return s.IssueToken(userID, role)
 }
 
-// IssueToken creates a signed JWT for the given user. Used by both DummyLogin and the real Login flow.
 func (s *Service) IssueToken(userID uuid.UUID, role string) (string, error) {
 	claims := jwt.MapClaims{
 		"user_id": userID.String(),

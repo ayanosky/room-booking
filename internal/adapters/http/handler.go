@@ -12,7 +12,6 @@ import (
 	"github.com/room-booking/internal/ports/in"
 )
 
-// Handler wires together all HTTP handlers for the booking service.
 type Handler struct {
 	authSvc     *auth.Service
 	userSvc     in.UserService
@@ -45,32 +44,24 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	admin := func(fn http.HandlerFunc) http.Handler { return authed(http.HandlerFunc(requireRole("admin", fn))) }
 	user := func(fn http.HandlerFunc) http.Handler { return authed(http.HandlerFunc(requireRole("user", fn))) }
 
-	// Info
 	mux.HandleFunc("/_info", h.handleInfo)
 
-	// Auth (no authentication required)
 	mux.HandleFunc("POST /dummyLogin", h.handleDummyLogin)
 	mux.HandleFunc("POST /register", h.handleRegister)
 	mux.HandleFunc("POST /login", h.handleLogin)
 
-	// Rooms
 	mux.Handle("GET /rooms/list", authed(http.HandlerFunc(h.handleListRooms)))
 	mux.Handle("POST /rooms/create", admin(h.handleCreateRoom))
 
-	// Schedules
 	mux.Handle("POST /rooms/{roomId}/schedule/create", admin(h.handleCreateSchedule))
 
-	// Slots
 	mux.Handle("GET /rooms/{roomId}/slots/list", authed(http.HandlerFunc(h.handleListSlots)))
 
-	// Bookings
 	mux.Handle("POST /bookings/create", user(h.handleCreateBooking))
 	mux.Handle("GET /bookings/list", admin(h.handleListAllBookings))
 	mux.Handle("GET /bookings/my", user(h.handleMyBookings))
 	mux.Handle("POST /bookings/{bookingId}/cancel", user(h.handleCancelBooking))
 }
-
-// ── Shared helpers ────────────────────────────────────────────────────────────
 
 func parseUUID(s string) (uuid.UUID, error) {
 	return uuid.Parse(s)

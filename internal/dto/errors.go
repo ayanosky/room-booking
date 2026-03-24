@@ -1,6 +1,5 @@
 package dto
 
-// Error code constants matching the enum in api.yaml.
 const (
 	ErrCodeInvalidRequest  = "INVALID_REQUEST"
 	ErrCodeUnauthorized    = "UNAUTHORIZED"
@@ -14,13 +13,11 @@ const (
 	ErrCodeInternalError   = "INTERNAL_ERROR"
 )
 
-// ErrorDetail содержит код и описание ошибки.
 type ErrorDetail struct {
 	Code    string `json:"code"    example:"INVALID_REQUEST"`
 	Message string `json:"message" example:"invalid request"`
 }
 
-// ErrorResponse — стандартный ответ с ошибкой.
 type ErrorResponse struct {
 	Error ErrorDetail `json:"error"`
 }

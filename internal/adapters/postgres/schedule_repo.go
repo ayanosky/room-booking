@@ -25,7 +25,6 @@ func (r *ScheduleRepo) Create(ctx context.Context, schedule *domain.Schedule) er
 		schedule.ID, schedule.RoomID, pq.Array(schedule.DaysOfWeek), schedule.StartTime, schedule.EndTime,
 	)
 	if err != nil {
-		// unique_violation on room_id UNIQUE constraint
 		var pgErr *pq.Error
 		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
 			return domain.ErrScheduleExists
@@ -38,7 +37,6 @@ func (r *ScheduleRepo) Create(ctx context.Context, schedule *domain.Schedule) er
 func (r *ScheduleRepo) GetByRoomID(ctx context.Context, roomID uuid.UUID) (*domain.Schedule, error) {
 	row := r.db.QueryRowContext(ctx, `SELECT id, room_id, days_of_week, start_time, end_time FROM schedules WHERE room_id=$1`, roomID)
 	var s domain.Schedule
-	// pq cannot scan integer[] directly into []int — scan into []int64 then convert
 	var days []int64
 	if err := row.Scan(&s.ID, &s.RoomID, pq.Array(&days), &s.StartTime, &s.EndTime); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {

@@ -1,5 +1,3 @@
-// cmd/seed/main.go — populates the booking service with test data via HTTP API.
-// Usage: go run ./cmd/seed  (service must be running at localhost:8080)
 package main
 
 import (
@@ -23,31 +21,25 @@ func main() {
 	log.SetFlags(0)
 	log.SetPrefix("  [seed] ")
 
-	// 1. Health check
 	if err := healthCheck(); err != nil {
 		log.Fatalf("✗ Service not reachable at %s — run 'make up' first\n  Error: %v", baseURL, err)
 	}
 	log.Println("✓ Service is healthy")
 
-	// 2. Tokens
 	adminToken := mustLogin("admin")
 	userToken := mustLogin("user")
 	log.Println("✓ Got admin and user tokens")
 
-	// 3. Register test users
 	seedUsers()
 	log.Println("✓ Test users created (alice, bob — duplicates silently skipped)")
 
-	// 4. Rooms
 	rooms := seedRooms(adminToken)
 	log.Printf("✓ Created %d rooms", len(rooms))
 
-	// 5. Schedules
 	seedSchedules(adminToken, rooms)
 	log.Println("✓ Created schedules")
 
-	// 6. Bookings
-	seedBookings(adminToken, userToken, rooms)
+	seedBookings(userToken, rooms)
 	log.Println("✓ Sample bookings created")
 
 	fmt.Println()
@@ -57,8 +49,6 @@ func main() {
 	fmt.Println()
 	fmt.Printf("  curl -s %s/rooms/list -H \"Authorization: Bearer $USER_TOKEN\"\n", baseURL)
 }
-
-// ── HTTP helpers ──────────────────────────────────────────────────────────────
 
 func request(method, path string, body interface{}, token string) (map[string]interface{}, int) {
 	var r io.Reader
@@ -111,8 +101,6 @@ func mustLogin(role string) string {
 	return token
 }
 
-// ── Seed functions ────────────────────────────────────────────────────────────
-
 func seedUsers() {
 	users := []map[string]string{
 		{"email": "alice@example.com", "password": "password123", "role": "user"},
@@ -120,7 +108,7 @@ func seedUsers() {
 		{"email": "carol@example.com", "password": "password123", "role": "user"},
 	}
 	for _, u := range users {
-		request("POST", "/register", u, "") // 400 on duplicate — expected, ignored
+		request("POST", "/register", u, "")
 	}
 }
 
@@ -163,10 +151,10 @@ type scheduleSeed struct {
 
 func seedSchedules(adminToken string, roomIDs []string) {
 	schedules := []scheduleSeed{
-		{[]int{1, 2, 3, 4, 5}, "09:00", "18:00"},       // Alpha: Mon-Fri full day
-		{[]int{1, 2, 3, 4, 5}, "10:00", "17:00"},       // Beta:  Mon-Fri
-		{[]int{1, 2, 3, 4, 5, 6, 7}, "08:00", "22:00"}, // Gamma: every day
-		{[]int{2, 4}, "13:00", "17:00"},                // Delta: Tue & Thu afternoons
+		{[]int{1, 2, 3, 4, 5}, "09:00", "18:00"},
+		{[]int{1, 2, 3, 4, 5}, "10:00", "17:00"},
+		{[]int{1, 2, 3, 4, 5, 6, 7}, "08:00", "22:00"},
+		{[]int{2, 4}, "13:00", "17:00"},
 	}
 	for i, roomID := range roomIDs {
 		if i >= len(schedules) {
@@ -184,15 +172,14 @@ func seedSchedules(adminToken string, roomIDs []string) {
 	}
 }
 
-func seedBookings(adminToken, userToken string, roomIDs []string) {
-	// Book a slot in the first two rooms on the next available weekday
+func seedBookings(userToken string, roomIDs []string) {
 	targets := []struct {
-		roomIdx    int // index in roomIDs
-		isoWeekday int // 1=Mon ... 7=Sun
+		roomIdx    int
+		isoWeekday int
 	}{
-		{0, 1}, // Alpha on next Monday
-		{1, 2}, // Beta  on next Tuesday
-		{2, 6}, // Gamma on next Saturday (available every day)
+		{0, 1},
+		{1, 2},
+		{2, 6},
 	}
 
 	for _, t := range targets {
@@ -205,7 +192,6 @@ func seedBookings(adminToken, userToken string, roomIDs []string) {
 			continue
 		}
 
-		// List available slots
 		slotsBody, status := request("GET", fmt.Sprintf("/rooms/%s/slots/list?date=%s", roomID, date), nil, userToken)
 		if status != 200 {
 			log.Printf("  warning: list slots for room %s on %s returned %d", roomID, date, status)
@@ -218,7 +204,6 @@ func seedBookings(adminToken, userToken string, roomIDs []string) {
 			continue
 		}
 
-		// Pick the first available slot
 		firstSlot, _ := rawSlots[0].(map[string]interface{})
 		slotID, _ := firstSlot["id"].(string)
 
@@ -241,7 +226,6 @@ func seedBookings(adminToken, userToken string, roomIDs []string) {
 	}
 }
 
-// nextWeekday returns the nearest future date (including today) with the given ISO weekday (1=Mon..7=Sun).
 func nextWeekday(iso int) string {
 	now := time.Now().UTC()
 	for i := 0; i < 7; i++ {
@@ -253,10 +237,9 @@ func nextWeekday(iso int) string {
 	return ""
 }
 
-// isoToGoWeekday converts ISO weekday (1=Mon..7=Sun) to Go's time.Weekday (0=Sun..6=Sat).
 func isoToGoWeekday(iso int) int {
 	if iso == 7 {
-		return 0 // Sunday
+		return 0
 	}
 	return iso
 }

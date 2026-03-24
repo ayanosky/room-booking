@@ -12,7 +12,6 @@ import (
 	"github.com/google/uuid"
 )
 
-// Client calls a real Conference Service over HTTP.
 type Client struct {
 	baseURL    string
 	httpClient *http.Client
@@ -22,7 +21,7 @@ func NewClient(baseURL string) *Client {
 	return &Client{
 		baseURL: strings.TrimRight(baseURL, "/"),
 		httpClient: &http.Client{
-			Timeout: 3 * time.Second, // hard timeout per request
+			Timeout: 3 * time.Second,
 		},
 	}
 }
@@ -53,7 +52,6 @@ func (c *Client) CreateLink(ctx context.Context, bookingID uuid.UUID) (string, e
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
-		// Network error, timeout, etc.
 		log.Printf("[conference] request failed for booking %s: %v", bookingID, err)
 		return "", fmt.Errorf("conference service unavailable: %w", err)
 	}
