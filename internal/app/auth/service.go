@@ -46,7 +46,7 @@ func (s *Service) IssueToken(userID uuid.UUID, role string) (string, error) {
 }
 
 func (s *Service) ParseToken(tokenStr string) (uuid.UUID, string, error) {
-	token, err := jwt.Parse(tokenStr, func(t *jwt.Token) (interface{}, error) {
+	token, err := jwt.Parse(tokenStr, func(t *jwt.Token) (any, error) {
 		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, fmt.Errorf("unexpected signing method")
 		}

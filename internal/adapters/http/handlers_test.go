@@ -122,7 +122,7 @@ func userToken(t *testing.T, authSvc *appauth.Service) string {
 	return tok
 }
 
-func doRequest(t *testing.T, method, url string, body interface{}, token string) *http.Response {
+func doRequest(t *testing.T, method, url string, body any, token string) *http.Response {
 	t.Helper()
 	var buf *bytes.Buffer
 	if body != nil {
@@ -246,7 +246,7 @@ func TestHandleCreateSchedule_RoomNotFound(t *testing.T) {
 		Return(nil, domain.ErrRoomNotFound)
 
 	resp := doRequest(t, http.MethodPost, srv.URL+"/rooms/"+roomID.String()+"/schedule/create",
-		map[string]interface{}{"daysOfWeek": []int{1}, "startTime": "09:00", "endTime": "17:00"},
+		map[string]any{"daysOfWeek": []int{1}, "startTime": "09:00", "endTime": "17:00"},
 		adminToken(t, authSvc))
 	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
 }
@@ -260,7 +260,7 @@ func TestHandleCreateSchedule_AlreadyExists(t *testing.T) {
 		Return(nil, domain.ErrScheduleExists)
 
 	resp := doRequest(t, http.MethodPost, srv.URL+"/rooms/"+roomID.String()+"/schedule/create",
-		map[string]interface{}{"daysOfWeek": []int{1}, "startTime": "09:00", "endTime": "17:00"},
+		map[string]any{"daysOfWeek": []int{1}, "startTime": "09:00", "endTime": "17:00"},
 		adminToken(t, authSvc))
 	assert.Equal(t, http.StatusConflict, resp.StatusCode)
 }
@@ -270,7 +270,7 @@ func TestHandleCreateSchedule_InvalidRoomID(t *testing.T) {
 	defer srv.Close()
 
 	resp := doRequest(t, http.MethodPost, srv.URL+"/rooms/not-a-uuid/schedule/create",
-		map[string]interface{}{"daysOfWeek": []int{1}, "startTime": "09:00", "endTime": "17:00"},
+		map[string]any{"daysOfWeek": []int{1}, "startTime": "09:00", "endTime": "17:00"},
 		adminToken(t, authSvc))
 	assert.Equal(t, http.StatusBadRequest, resp.StatusCode)
 }
@@ -331,7 +331,7 @@ func TestHandleCreateBooking_SlotNotFound(t *testing.T) {
 		Return(nil, domain.ErrSlotNotFound)
 
 	resp := doRequest(t, http.MethodPost, srv.URL+"/bookings/create",
-		map[string]interface{}{"slotId": slotID.String()}, userToken(t, authSvc))
+		map[string]any{"slotId": slotID.String()}, userToken(t, authSvc))
 	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
 }
 
@@ -344,7 +344,7 @@ func TestHandleCreateBooking_SlotAlreadyBooked(t *testing.T) {
 		Return(nil, domain.ErrSlotBooked)
 
 	resp := doRequest(t, http.MethodPost, srv.URL+"/bookings/create",
-		map[string]interface{}{"slotId": slotID.String()}, userToken(t, authSvc))
+		map[string]any{"slotId": slotID.String()}, userToken(t, authSvc))
 	assert.Equal(t, http.StatusConflict, resp.StatusCode)
 }
 
@@ -357,7 +357,7 @@ func TestHandleCreateBooking_SlotInPast(t *testing.T) {
 		Return(nil, domain.ErrSlotInPast)
 
 	resp := doRequest(t, http.MethodPost, srv.URL+"/bookings/create",
-		map[string]interface{}{"slotId": slotID.String()}, userToken(t, authSvc))
+		map[string]any{"slotId": slotID.String()}, userToken(t, authSvc))
 	assert.Equal(t, http.StatusBadRequest, resp.StatusCode)
 }
 
@@ -376,7 +376,7 @@ func TestHandleCreateBooking_Success(t *testing.T) {
 	bookSvc.On("CreateBooking", mock.Anything, appauth.RegularUserID, slotID, false).Return(booking, nil)
 
 	resp := doRequest(t, http.MethodPost, srv.URL+"/bookings/create",
-		map[string]interface{}{"slotId": slotID.String()}, userToken(t, authSvc))
+		map[string]any{"slotId": slotID.String()}, userToken(t, authSvc))
 	assert.Equal(t, http.StatusCreated, resp.StatusCode)
 }
 
@@ -398,8 +398,8 @@ func TestHandleListAllBookings_Success(t *testing.T) {
 	resp := doRequest(t, http.MethodGet, srv.URL+"/bookings/list", nil, adminToken(t, authSvc))
 	assert.Equal(t, http.StatusOK, resp.StatusCode)
 	var body struct {
-		Bookings   []domain.Booking       `json:"bookings"`
-		Pagination map[string]interface{} `json:"pagination"`
+		Bookings   []domain.Booking `json:"bookings"`
+		Pagination map[string]any   `json:"pagination"`
 	}
 	require.NoError(t, json.NewDecoder(resp.Body).Decode(&body))
 	assert.Len(t, body.Bookings, 1)

@@ -50,7 +50,7 @@ func main() {
 	fmt.Printf("  curl -s %s/rooms/list -H \"Authorization: Bearer $USER_TOKEN\"\n", baseURL)
 }
 
-func request(method, path string, body interface{}, token string) (map[string]interface{}, int) {
+func request(method, path string, body any, token string) (map[string]any, int) {
 	var r io.Reader
 	if body != nil {
 		b, _ := json.Marshal(body)
@@ -69,7 +69,7 @@ func request(method, path string, body interface{}, token string) (map[string]in
 		log.Fatalf("do request %s %s: %v", method, path, err)
 	}
 	defer func() { _ = resp.Body.Close() }()
-	var result map[string]interface{}
+	var result map[string]any
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
 		log.Fatalf("decode response %s %s: %v", method, path, err)
 	}
@@ -127,7 +127,7 @@ func seedRooms(adminToken string) []string {
 	}
 	var ids []string
 	for _, d := range defs {
-		body, status := request("POST", "/rooms/create", map[string]interface{}{
+		body, status := request("POST", "/rooms/create", map[string]any{
 			"name":        d.name,
 			"description": d.description,
 			"capacity":    d.capacity,
@@ -136,7 +136,7 @@ func seedRooms(adminToken string) []string {
 			log.Printf("  warning: create room %q returned %d", d.name, status)
 			continue
 		}
-		room, _ := body["room"].(map[string]interface{})
+		room, _ := body["room"].(map[string]any)
 		id, _ := room["id"].(string)
 		ids = append(ids, id)
 	}
@@ -161,7 +161,7 @@ func seedSchedules(adminToken string, roomIDs []string) {
 			break
 		}
 		s := schedules[i]
-		_, status := request("POST", fmt.Sprintf("/rooms/%s/schedule/create", roomID), map[string]interface{}{
+		_, status := request("POST", fmt.Sprintf("/rooms/%s/schedule/create", roomID), map[string]any{
 			"daysOfWeek": s.daysOfWeek,
 			"startTime":  s.startTime,
 			"endTime":    s.endTime,
@@ -198,16 +198,16 @@ func seedBookings(userToken string, roomIDs []string) {
 			continue
 		}
 
-		rawSlots, _ := slotsBody["slots"].([]interface{})
+		rawSlots, _ := slotsBody["slots"].([]any)
 		if len(rawSlots) == 0 {
 			log.Printf("  no slots for room %s on %s — skipping", roomID, date)
 			continue
 		}
 
-		firstSlot, _ := rawSlots[0].(map[string]interface{})
+		firstSlot, _ := rawSlots[0].(map[string]any)
 		slotID, _ := firstSlot["id"].(string)
 
-		bookBody, bookStatus := request("POST", "/bookings/create", map[string]interface{}{
+		bookBody, bookStatus := request("POST", "/bookings/create", map[string]any{
 			"slotId":               slotID,
 			"createConferenceLink": true,
 		}, userToken)
@@ -216,7 +216,7 @@ func seedBookings(userToken string, roomIDs []string) {
 			continue
 		}
 
-		booking, _ := bookBody["booking"].(map[string]interface{})
+		booking, _ := bookBody["booking"].(map[string]any)
 		bookingID, _ := booking["id"].(string)
 		confLink, _ := booking["conferenceLink"].(string)
 		if confLink == "" {

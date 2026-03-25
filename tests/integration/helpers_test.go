@@ -89,7 +89,7 @@ func runMigrations(db *sql.DB) error {
 	return fmt.Errorf("migrations directory not found")
 }
 
-func post(t *testing.T, srv *httptest.Server, path string, body interface{}, token string) *http.Response {
+func post(t *testing.T, srv *httptest.Server, path string, body any, token string) *http.Response {
 	t.Helper()
 	var bodyReader io.Reader
 	if body != nil {
@@ -120,7 +120,7 @@ func get(t *testing.T, srv *httptest.Server, path string, token string) *http.Re
 	return resp
 }
 
-func decodeBody(t *testing.T, resp *http.Response, v interface{}) {
+func decodeBody(t *testing.T, resp *http.Response, v any) {
 	t.Helper()
 	b, err := io.ReadAll(resp.Body)
 	require.NoError(t, err)
@@ -149,6 +149,6 @@ func assertStatusCode(t *testing.T, resp *http.Response, expected int) {
 	}
 }
 
-func sprintf(format string, args ...interface{}) string {
+func sprintf(format string, args ...any) string {
 	return fmt.Sprintf(format, args...)
 }

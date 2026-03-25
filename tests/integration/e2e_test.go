@@ -15,7 +15,7 @@ func TestE2E_CreateRoomScheduleBooking(t *testing.T) {
 	adminToken := getToken(t, srv, "admin")
 	userToken := getToken(t, srv, "user")
 
-	resp := post(t, srv, "/rooms/create", map[string]interface{}{
+	resp := post(t, srv, "/rooms/create", map[string]any{
 		"name":        "Conference Room Alpha",
 		"description": "Main meeting room",
 		"capacity":    10,
@@ -33,7 +33,7 @@ func TestE2E_CreateRoomScheduleBooking(t *testing.T) {
 	assert.Equal(t, "Conference Room Alpha", roomBody.Room.Name)
 	roomID := roomBody.Room.ID
 
-	resp = post(t, srv, sprintf("/rooms/%s/schedule/create", roomID), map[string]interface{}{
+	resp = post(t, srv, sprintf("/rooms/%s/schedule/create", roomID), map[string]any{
 		"daysOfWeek": []int{1},
 		"startTime":  "09:00",
 		"endTime":    "11:00",
@@ -66,7 +66,7 @@ func TestE2E_CreateRoomScheduleBooking(t *testing.T) {
 	require.Len(t, slotsBody.Slots, 4, "expected 4 slots for 09:00-11:00")
 	slotID := slotsBody.Slots[0].ID
 
-	resp = post(t, srv, "/bookings/create", map[string]interface{}{
+	resp = post(t, srv, "/bookings/create", map[string]any{
 		"slotId": slotID,
 	}, userToken)
 	assertStatusCode(t, resp, http.StatusCreated)
@@ -125,7 +125,7 @@ func TestE2E_CancelBooking(t *testing.T) {
 	adminToken := getToken(t, srv, "admin")
 	userToken := getToken(t, srv, "user")
 
-	resp := post(t, srv, "/rooms/create", map[string]interface{}{"name": "Beta Room"}, adminToken)
+	resp := post(t, srv, "/rooms/create", map[string]any{"name": "Beta Room"}, adminToken)
 	assertStatusCode(t, resp, http.StatusCreated)
 	var roomBody struct {
 		Room struct {
@@ -135,7 +135,7 @@ func TestE2E_CancelBooking(t *testing.T) {
 	decodeBody(t, resp, &roomBody)
 	roomID := roomBody.Room.ID
 
-	resp = post(t, srv, sprintf("/rooms/%s/schedule/create", roomID), map[string]interface{}{
+	resp = post(t, srv, sprintf("/rooms/%s/schedule/create", roomID), map[string]any{
 		"daysOfWeek": []int{1},
 		"startTime":  "09:00",
 		"endTime":    "10:00",
@@ -153,7 +153,7 @@ func TestE2E_CancelBooking(t *testing.T) {
 	require.NotEmpty(t, slotsBody.Slots)
 	slotID := slotsBody.Slots[0].ID
 
-	resp = post(t, srv, "/bookings/create", map[string]interface{}{"slotId": slotID}, userToken)
+	resp = post(t, srv, "/bookings/create", map[string]any{"slotId": slotID}, userToken)
 	assertStatusCode(t, resp, http.StatusCreated)
 	var bookingBody struct {
 		Booking struct {
@@ -196,7 +196,7 @@ func TestE2E_DuplicateSchedule(t *testing.T) {
 
 	adminToken := getToken(t, srv, "admin")
 
-	resp := post(t, srv, "/rooms/create", map[string]interface{}{"name": "Gamma Room"}, adminToken)
+	resp := post(t, srv, "/rooms/create", map[string]any{"name": "Gamma Room"}, adminToken)
 	assertStatusCode(t, resp, http.StatusCreated)
 	var rb struct {
 		Room struct {
@@ -206,7 +206,7 @@ func TestE2E_DuplicateSchedule(t *testing.T) {
 	decodeBody(t, resp, &rb)
 	roomID := rb.Room.ID
 
-	schedPayload := map[string]interface{}{
+	schedPayload := map[string]any{
 		"daysOfWeek": []int{1},
 		"startTime":  "09:00",
 		"endTime":    "10:00",
@@ -224,7 +224,7 @@ func TestE2E_AdminCannotBook(t *testing.T) {
 
 	adminToken := getToken(t, srv, "admin")
 
-	resp := post(t, srv, "/rooms/create", map[string]interface{}{"name": "Delta Room"}, adminToken)
+	resp := post(t, srv, "/rooms/create", map[string]any{"name": "Delta Room"}, adminToken)
 	assertStatusCode(t, resp, http.StatusCreated)
 	var rb struct {
 		Room struct {
@@ -234,7 +234,7 @@ func TestE2E_AdminCannotBook(t *testing.T) {
 	decodeBody(t, resp, &rb)
 	roomID := rb.Room.ID
 
-	resp = post(t, srv, sprintf("/rooms/%s/schedule/create", roomID), map[string]interface{}{
+	resp = post(t, srv, sprintf("/rooms/%s/schedule/create", roomID), map[string]any{
 		"daysOfWeek": []int{1},
 		"startTime":  "09:00",
 		"endTime":    "10:00",
@@ -251,7 +251,7 @@ func TestE2E_AdminCannotBook(t *testing.T) {
 	decodeBody(t, resp, &slotsBody)
 	require.NotEmpty(t, slotsBody.Slots)
 
-	resp = post(t, srv, "/bookings/create", map[string]interface{}{"slotId": slotsBody.Slots[0].ID}, adminToken)
+	resp = post(t, srv, "/bookings/create", map[string]any{"slotId": slotsBody.Slots[0].ID}, adminToken)
 	assertStatusCode(t, resp, http.StatusForbidden)
 }
 
@@ -262,7 +262,7 @@ func TestE2E_DoubleBooking(t *testing.T) {
 	adminToken := getToken(t, srv, "admin")
 	userToken := getToken(t, srv, "user")
 
-	resp := post(t, srv, "/rooms/create", map[string]interface{}{"name": "Epsilon Room"}, adminToken)
+	resp := post(t, srv, "/rooms/create", map[string]any{"name": "Epsilon Room"}, adminToken)
 	assertStatusCode(t, resp, http.StatusCreated)
 	var rb struct {
 		Room struct {
@@ -272,7 +272,7 @@ func TestE2E_DoubleBooking(t *testing.T) {
 	decodeBody(t, resp, &rb)
 	roomID := rb.Room.ID
 
-	resp = post(t, srv, sprintf("/rooms/%s/schedule/create", roomID), map[string]interface{}{
+	resp = post(t, srv, sprintf("/rooms/%s/schedule/create", roomID), map[string]any{
 		"daysOfWeek": []int{1},
 		"startTime":  "09:00",
 		"endTime":    "10:00",
@@ -290,10 +290,10 @@ func TestE2E_DoubleBooking(t *testing.T) {
 	require.NotEmpty(t, slotsBody.Slots)
 	slotID := slotsBody.Slots[0].ID
 
-	resp = post(t, srv, "/bookings/create", map[string]interface{}{"slotId": slotID}, userToken)
+	resp = post(t, srv, "/bookings/create", map[string]any{"slotId": slotID}, userToken)
 	assertStatusCode(t, resp, http.StatusCreated)
 
-	resp = post(t, srv, "/bookings/create", map[string]interface{}{"slotId": slotID}, userToken)
+	resp = post(t, srv, "/bookings/create", map[string]any{"slotId": slotID}, userToken)
 	assertStatusCode(t, resp, http.StatusConflict)
 }
 
@@ -301,7 +301,7 @@ func TestE2E_RegisterAndLogin(t *testing.T) {
 	srv, cleanup := newTestServer(t)
 	defer cleanup()
 
-	resp := post(t, srv, "/register", map[string]interface{}{
+	resp := post(t, srv, "/register", map[string]any{
 		"email":    "testuser@example.com",
 		"password": "securepassword1",
 		"role":     "user",
@@ -320,7 +320,7 @@ func TestE2E_RegisterAndLogin(t *testing.T) {
 	assert.Equal(t, "user", regBody.User.Role)
 	assert.NotEmpty(t, regBody.User.ID)
 
-	resp = post(t, srv, "/login", map[string]interface{}{
+	resp = post(t, srv, "/login", map[string]any{
 		"email":    "testuser@example.com",
 		"password": "securepassword1",
 	}, "")
@@ -340,7 +340,7 @@ func TestE2E_Register_DuplicateEmail(t *testing.T) {
 	srv, cleanup := newTestServer(t)
 	defer cleanup()
 
-	payload := map[string]interface{}{
+	payload := map[string]any{
 		"email":    "dup@example.com",
 		"password": "securepassword1",
 		"role":     "user",
@@ -357,14 +357,14 @@ func TestE2E_Login_WrongPassword(t *testing.T) {
 	srv, cleanup := newTestServer(t)
 	defer cleanup()
 
-	resp := post(t, srv, "/register", map[string]interface{}{
+	resp := post(t, srv, "/register", map[string]any{
 		"email":    "wrong@example.com",
 		"password": "correctpassword",
 		"role":     "user",
 	}, "")
 	assertStatusCode(t, resp, http.StatusCreated)
 
-	resp = post(t, srv, "/login", map[string]interface{}{
+	resp = post(t, srv, "/login", map[string]any{
 		"email":    "wrong@example.com",
 		"password": "wrongpassword",
 	}, "")
@@ -378,7 +378,7 @@ func TestE2E_BookingWithConferenceLink(t *testing.T) {
 	adminToken := getToken(t, srv, "admin")
 	userToken := getToken(t, srv, "user")
 
-	resp := post(t, srv, "/rooms/create", map[string]interface{}{"name": "Conf Room"}, adminToken)
+	resp := post(t, srv, "/rooms/create", map[string]any{"name": "Conf Room"}, adminToken)
 	assertStatusCode(t, resp, http.StatusCreated)
 	var rb struct {
 		Room struct {
@@ -388,7 +388,7 @@ func TestE2E_BookingWithConferenceLink(t *testing.T) {
 	decodeBody(t, resp, &rb)
 	roomID := rb.Room.ID
 
-	resp = post(t, srv, sprintf("/rooms/%s/schedule/create", roomID), map[string]interface{}{
+	resp = post(t, srv, sprintf("/rooms/%s/schedule/create", roomID), map[string]any{
 		"daysOfWeek": []int{1}, "startTime": "09:00", "endTime": "10:00",
 	}, adminToken)
 	assertStatusCode(t, resp, http.StatusCreated)
@@ -402,7 +402,7 @@ func TestE2E_BookingWithConferenceLink(t *testing.T) {
 	}
 	decodeBody(t, resp, &slotsBody)
 	require.NotEmpty(t, slotsBody.Slots)
-	resp = post(t, srv, "/bookings/create", map[string]interface{}{
+	resp = post(t, srv, "/bookings/create", map[string]any{
 		"slotId":               slotsBody.Slots[0].ID,
 		"createConferenceLink": true,
 	}, userToken)
@@ -428,7 +428,7 @@ func TestE2E_BookingWithoutConferenceLink(t *testing.T) {
 	adminToken := getToken(t, srv, "admin")
 	userToken := getToken(t, srv, "user")
 
-	resp := post(t, srv, "/rooms/create", map[string]interface{}{"name": "No Conf Room"}, adminToken)
+	resp := post(t, srv, "/rooms/create", map[string]any{"name": "No Conf Room"}, adminToken)
 	assertStatusCode(t, resp, http.StatusCreated)
 	var rb struct {
 		Room struct {
@@ -438,7 +438,7 @@ func TestE2E_BookingWithoutConferenceLink(t *testing.T) {
 	decodeBody(t, resp, &rb)
 	roomID := rb.Room.ID
 
-	resp = post(t, srv, sprintf("/rooms/%s/schedule/create", roomID), map[string]interface{}{
+	resp = post(t, srv, sprintf("/rooms/%s/schedule/create", roomID), map[string]any{
 		"daysOfWeek": []int{1}, "startTime": "09:00", "endTime": "10:00",
 	}, adminToken)
 	assertStatusCode(t, resp, http.StatusCreated)
@@ -453,7 +453,7 @@ func TestE2E_BookingWithoutConferenceLink(t *testing.T) {
 	decodeBody(t, resp, &slotsBody)
 	require.NotEmpty(t, slotsBody.Slots)
 
-	resp = post(t, srv, "/bookings/create", map[string]interface{}{
+	resp = post(t, srv, "/bookings/create", map[string]any{
 		"slotId":               slotsBody.Slots[0].ID,
 		"createConferenceLink": false,
 	}, userToken)
