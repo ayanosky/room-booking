@@ -1,6 +1,6 @@
 # Room Booking Service
 
-Сервис бронирования переговорок на Go с гексагональной архитектурой.
+Сервис бронирования переговорок на Go.
 
 ## Быстрый старт
 
@@ -30,8 +30,6 @@ cp .env.example .env
 | `DATABASE_URL`           | Connection string для приложения       | `host=postgres port=5432 user=booking password=changeme dbname=booking sslmode=disable` |
 | `JWT_SECRET`             | Секретный ключ для подписи JWT токенов | `change-this-secret-before-deploy`                                                      |
 | `CONFERENCE_SERVICE_URL` | (опционально) URL сервиса конференций  | не установлена — используется mock                                                      |
-
-⚠️ **Внимание:** Перед **production** развертыванием обязательно измените `JWT_SECRET` и `POSTGRES_PASSWORD` на безопасные значения!
 
 ---
 
@@ -92,10 +90,7 @@ go tool cover -func=coverage.out
 ### Интеграционные / E2E тесты
 ```bash
 make test-integration
-```
-
-Или вручную:
-```bash
+# или
 docker compose -f docker-compose.test.yml up -d
 TEST_DATABASE_URL="host=localhost port=5433 user=booking_test password=booking_test dbname=booking_test sslmode=disable" \
   go test ./tests/integration/... -v
